@@ -8,6 +8,7 @@
   const narrow = matchMedia('(max-width: 699px)');
   const $page = document.getElementById('page');
   const $dialog = document.getElementById('dialog');
+  const $confirm = document.getElementById('confirm-dialog');
   const $viewer = document.getElementById('viewer');
   const $snack = document.getElementById('snack');
   const $drop = document.getElementById('drop');
@@ -18,6 +19,7 @@
     mask:null, confirmAction:null, saving:false, settingBusy:false, snack:null, booted:false
   };
   let snackTimer = 0, scanBusy = false;
+  let displayedDay = Review.date();
   const errorText = error => typeof error === 'string' ? error : (error && error.message ? error.message : '操作没有完成，请重试。');
   let railHtml = '', headerHtml = '';
   function renderRail() {
@@ -160,9 +162,31 @@
     $page.innerHTML = '<div class="loading" role="status"><div style="text-align:center"><div class="spinner" style="margin:0 auto 12px"></div>正在打开本地题库…</div></div>';
     try {
       await loadCards(true);
+      displayedDay = Review.date();
       state.booted = true;
       renderAll(true);
     } catch (error) { renderFatal(error); }
+  }
+
+  function refreshDay() {
+    const today = Review.date();
+    if (today === displayedDay || !state.booted || state.busy || state.importing || state.settingBusy) return;
+    displayedDay = today;
+    // An unfinished round and its canvas must survive midnight or resume from sleep.
+    const active = state.round && state.round.queue.length > 0;
+    if (!active) {
+      const next = Review.start(state.cards, state.limit, today);
+      state.round = next.total ? next : null;
+      state.revealed = false;
+      state.view = 'question';
+    }
+    renderChrome();
+    if (state.writing || (active && state.page === 'review')) return;
+    if (state.page === 'library') {
+      const host = document.getElementById('library-grid-host');
+      if (host) host.innerHTML = Views.libraryResults(state);
+    } else if (state.page !== 'settings') renderPage();
+    placeSnack();
   }
 
   function summarize(output, inputCount) {
@@ -335,9 +359,8 @@
     if (!state.round || state.busy) return;
     const key = state.round.queue[state.round.index];
     if (!key || !state.cards[key]) { showSnack('题目已不存在，请重新安排本轮。'); return; }
-    state.writing = {key, existing:!!state.cards[key].ink};
-    state.revealed = true;
-    state.view = 'question';
+    // Keep the reveal state and selected view until a new process is saved.
+    state.writing = {key};
     hideSnack();
     renderAll(true);
   }
@@ -375,6 +398,7 @@
     const writing = state.writing, writer = state.writer;
     const button = document.querySelector('[data-action="save-ink"]');
     state.saving = true;
+    $page.inert = true;
     if (button) { button.disabled = true; button.innerHTML = icon('check') + '保存中…'; }
     try {
       const blob = await writer.blob();
@@ -384,6 +408,7 @@
       disposeWriter();
       state.writing = null;
       state.saving = false;
+      $page.inert = false;
       state.revealed = true;
       state.view = 'process';
       state.page = 'review';
@@ -391,6 +416,7 @@
       showSnack('过程已保存，正在查看「我的过程」。', {duration:4200});
     } catch (error) {
       state.saving = false;
+      $page.inert = false;
       if (button) { button.disabled = false; button.innerHTML = icon('check') + '保存过程'; }
       showSnack('没有保存成功：' + errorText(error), {duration:5600});
     }
@@ -460,18 +486,33 @@
     $viewer.replaceChildren();
   });
   function askConfirm(title, body, label, danger, action) {
+    if ($confirm.open) return;
     state.confirmAction = action;
-    $dialog.innerHTML = Views.confirmDialog(title, body, label, danger);
-    if (!$dialog.open) $dialog.showModal();
+    $confirm.innerHTML = Views.confirmDialog(title, body, label, danger);
+    $confirm.showModal();
   }
-  function closeDialog() { if ($dialog.open) $dialog.close(); }
-  $dialog.addEventListener('close', () => {
-    if (state.mask && state.mask.writer) { try { state.mask.writer.dispose(); } catch (_) {} }
+  function closeConfirm() {
+    state.confirmAction = null;
+    $confirm.close();
+    $confirm.replaceChildren();
+  }
+  $confirm.addEventListener('cancel', event => { event.preventDefault(); closeConfirm(); });
+  $confirm.addEventListener('click', event => { if (event.target === $confirm) closeConfirm(); });
+  function closeDialog() {
+    $dialog.close();
+    state.mask?.writer?.dispose();
     state.mask = null;
     state.preview = null;
-    state.confirmAction = null;
-  });
-  $dialog.addEventListener('click', event => { if (event.target === $dialog) closeDialog(); });
+    $dialog.replaceChildren();
+  }
+  function dismissDialog() {
+    if (state.mask?.saving) return;
+    if (state.mask?.writer?.dirty) {
+      askConfirm('放弃遮挡修改？', '刚才调整的遮挡还没有保存。', '放弃修改', true, closeDialog);
+    } else closeDialog();
+  }
+  $dialog.addEventListener('cancel', event => { event.preventDefault(); dismissDialog(); });
+  $dialog.addEventListener('click', event => { if (event.target === $dialog) dismissDialog(); });
 
   async function deleteCard(name) {
     const label = Views.labelOf(name);
@@ -500,32 +541,44 @@
       if (!state.mask || state.mask.key !== key || $dialog.open === false) return;
       const canvas = document.getElementById('mask-canvas');
       if (!canvas) return;
-      state.mask.writer = createWriter(canvas, card, true, null, message => showSnack(message));
+      state.mask.writer = createWriter(canvas, card, true, null, maskMessage);
     });
+  }
+  function maskMessage(message) {
+    const note = $dialog.querySelector('.mask-instructions');
+    if (note) note.textContent = message;
   }
   async function saveMasks() {
     const mask = state.mask;
-    if (!mask || !mask.writer) { showSnack('遮挡画布还没有准备好。'); return; }
+    if (mask?.saving) return;
+    if (!mask?.writer?.ready) { maskMessage('请完成当前操作后再保存。'); return; }
     const masks = mask.writer.masks(), card = state.cards[mask.key];
     if (!card) { closeDialog(); return; }
+    mask.saving = true;
+    $dialog.querySelector('.mask-sheet').inert = true;
     try {
       await StorageBridge.update(mask.key, {masks});
-      card.masks = masks;
+      state.cards[mask.key].masks = masks;
       closeDialog();
       state.revealed = false;
       state.view = 'question';
       renderAll(true);
       showSnack(masks.length ? '已保存 ' + masks.length + ' 块局部遮挡，下次出题会遮在这里。' : '已恢复整张模糊。');
-    } catch (error) { showSnack('遮挡没有保存：' + errorText(error)); }
+    } catch (error) {
+      mask.saving = false;
+      const sheet = $dialog.querySelector('.mask-sheet');
+      if (sheet) sheet.inert = false;
+      maskMessage('遮挡没有保存：' + errorText(error));
+    }
   }
   async function handleDialogAction(action, element) {
-    if (action === 'cancel') { closeDialog(); return; }
-    if (action === 'confirm') {
-      const run = state.confirmAction;
-      closeDialog();
+    if ($confirm.open) {
+      const run = action === 'confirm' && state.confirmAction;
+      closeConfirm();
       if (run) await run();
       return;
     }
+    if (action === 'cancel') { dismissDialog(); return; }
     if (action === 'preview-view') {
       if (!state.preview) return;
       state.preview.view = element.dataset.view === 'process' ? 'process' : 'question';
@@ -564,7 +617,7 @@
     });
   }
   async function navigate(page, search = false) {
-    if (!['home','review','library','stats','settings'].includes(page) || state.busy) return;
+    if (!state.booted || !['home','review','library','stats','settings'].includes(page) || state.busy) return;
     const go = () => {
       if (state.writing) { disposeWriter(); state.writing = null; state.saving = false; }
       if (state.snack && !state.snack.onAction) hideSnack();
@@ -663,12 +716,23 @@
     stage.addEventListener('pointercancel', () => { start = null; });
   }
 
-  function nativeDragSetup() {
+  function editsPending() {
+    return state.saving || state.mask?.saving || state.writer?.dirty || state.mask?.writer?.dirty;
+  }
+  function nativeWindowSetup() {
     if (!StorageBridge.native) return;
     const api = window.__TAURI__;
     if (!api.webviewWindow || !api.webviewWindow.getCurrentWebviewWindow) return;
     const current = api.webviewWindow.getCurrentWebviewWindow();
+    current.onCloseRequested(event => {
+      if (!editsPending()) return;
+      event.preventDefault();
+      if (state.saving || state.mask?.saving || $confirm.open) return;
+      const message = state.mask ? '遮挡修改还没有保存，关闭后会丢失。' : '这次的笔迹还没有保存，关闭后会丢失。';
+      askConfirm('关闭 Celinium？', message, '放弃并关闭', true, () => current.destroy());
+    }).catch(error => showSnack('关闭提醒没有准备好：' + errorText(error)));
     current.onDragDropEvent(event => {
+      if (!state.booted) return;
       const kind = event.payload.type;
       if (kind === 'enter' || kind === 'over') { $drop.hidden = false; }
       else if (kind === 'leave') { $drop.hidden = true; }
@@ -723,6 +787,10 @@
     document.addEventListener('keydown', event => {
       const editing = !!(event.target.closest && event.target.closest('input,textarea,select,[contenteditable="true"]'));
       const modifier = event.ctrlKey || event.metaKey;
+      if (editsPending() && (event.key === 'F5' || (modifier && event.key.toLowerCase() === 'r'))) {
+        event.preventDefault(); return;
+      }
+      if ($confirm.open || state.saving || state.mask?.saving || !state.booted) return;
       if ($viewer.open) {
         if (!modifier && ['+','=','-','0'].includes(event.key)) {
           event.preventDefault();
@@ -765,14 +833,17 @@
       else if (event.key === 'ArrowLeft') { event.preventDefault(); navigateRound(-1); }
     });
     window.addEventListener('paste', event => {
-      if (StorageBridge.native || state.writing || $dialog.open || $viewer.open || !$scrim.hidden) return;
+      if (StorageBridge.native || state.writing || $dialog.open || $confirm.open || $viewer.open || !$scrim.hidden) return;
       const editing = event.target && event.target.closest && event.target.closest('input,textarea,[contenteditable="true"]');
       if (editing) return;
       const items = Array.from(event.clipboardData?.items || []);
       const images = items.filter(item => item.kind === 'file' && item.type.startsWith('image/')).map(item => item.getAsFile()).filter(Boolean);
       if (images.length) { event.preventDefault(); importFiles(images); }
     });
-    nativeDragSetup();
+    if (!StorageBridge.native) window.addEventListener('beforeunload', event => {
+      if (editsPending()) {event.preventDefault();event.returnValue = true;}
+    });
+    nativeWindowSetup();
     browserDragSetup();
     const resize = () => {
       if (state.writing) fitWriter(); else fitMedia();
@@ -789,6 +860,9 @@
   async function boot() {
     bindEvents();
     renderRail();
+    window.addEventListener('focus', refreshDay);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDay(); });
+    setInterval(refreshDay, 30000);
     if (StorageBridge.native) setInterval(pollInbox, 2000);
     await retryLoad();
   }

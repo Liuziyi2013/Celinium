@@ -297,7 +297,7 @@ const Views = (() => {
     return `<div class="sheet mask-sheet">${sheetHead('局部遮挡','在原图上拖动，框选需要遮住的答案。')}
       <div class="mask-dialog-preview"><div class="mask-frame" style="--ratio:${card.width/card.height}">
         <img src="${esc(StorageBridge.url(key,'image'))}" alt="原题" draggable="false"><canvas id="mask-canvas" aria-label="拖动绘制遮挡区域，点按已有区域可移除"></canvas></div></div>
-      <p class="mask-instructions">点选已有区域可移除。清空所有区域后保存，将恢复整图模糊。</p>
+      <p class="mask-instructions" role="status">点选已有区域可移除。清空所有区域后保存，将恢复整图模糊。</p>
       <div class="sheet-actions"><button class="btn btn-text" data-dialog-action="mask-reset">${icon('refresh')}清空</button>
         <button class="btn btn-text" data-dialog-action="mask-undo">${icon('undo')}撤销</button>
         <button class="btn btn-outline" data-dialog-action="cancel">取消</button><button class="btn btn-filled" data-dialog-action="mask-save">保存遮挡</button></div>
@@ -315,19 +315,20 @@ const Views = (() => {
   }
   function confirmDialog(title, body, confirmLabel, danger) {
     return `<div class="sheet confirm-sheet"><div class="dialog-badge ${danger?'danger':''}">${icon(danger?'bin':'refresh')}</div>
-      <h2 id="dialogTitle">${esc(title)}</h2><p>${esc(body)}</p>
+      <h2 id="confirmTitle">${esc(title)}</h2><p>${esc(body)}</p>
       <div class="sheet-actions"><button autofocus class="btn btn-text" data-dialog-action="cancel">取消</button>
       <button class="btn ${danger?'btn-danger':'btn-filled'}" data-dialog-action="confirm">${esc(confirmLabel)}</button></div></div>`;
   }
   function writer(state) {
     const w=state.writing, card=state.cards[w.key];
+    const cover=!state.revealed && card.masks.length ? maskLayer(card.masks) : '';
     return `<div class="page-wrap writer-page"><section class="writer-shell">
       <div class="writer-top"><button class="btn btn-text" data-action="exit-writing">${icon('left')}返回</button>
       <div class="writer-heading"><h1>手写重做</h1><p title="${esc(w.key)}">${esc(labelOf(w.key))}</p></div>
       <button class="btn btn-filled btn-save" data-action="save-ink" ${state.saving?'disabled':''}>${icon('check')}${state.saving?'保存中…':'保存过程'}</button></div>
       ${card.ink?`<div class="writer-existing">${icon('info')}保存将更新已有过程，返回可保留原来的过程。</div>`:''}
       <div class="writer-canvas-wrap" id="writer-wrap"><div class="writer-frame" id="writer-frame">
-        <img class="writer-base" src="${esc(StorageBridge.url(w.key,'image'))}" alt="原题，作为手写底图" draggable="false"><canvas id="writing-canvas" aria-label="红笔手写画布，支持触控笔压感、手指和鼠标"></canvas></div></div>
+        <img class="writer-base" src="${esc(StorageBridge.url(w.key,'image'))}" alt="原题，作为手写底图" draggable="false">${cover}<canvas id="writing-canvas" aria-label="红笔手写画布，支持触控笔压感、手指和鼠标"></canvas></div></div>
       <div class="writer-dock"><div class="writer-note">${icon('hand')}<span>在题图上书写，橡皮只擦除笔迹。</span></div>
         <div class="writer-controls"><div class="segmented" role="group" aria-label="画笔工具">
           <button data-action="writer-tool" data-tool="pen" aria-pressed="true" aria-label="红笔">${icon('pen')}红笔</button>

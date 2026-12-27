@@ -2,13 +2,9 @@
 // Render against in-memory cards only. No student data, network, or installed app required.
 const fs = require('node:fs');
 const path = require('node:path');
-const {pathToFileURL} = require('node:url');
 const assert = require('node:assert/strict');
-const modulePath = process.env.PLAYWRIGHT_PATH || path.join(process.env.USERPROFILE,'.cache','codex-runtimes','codex-primary-runtime','dependencies','node','node_modules','playwright');
-const {chromium} = require(fs.existsSync(modulePath) ? modulePath : 'playwright');
-const url = pathToFileURL(path.join(__dirname,'..','ui','index.html')).href;
+const {chromium, edge, url} = require('./browser.cjs');
 const out = path.join(__dirname,'..','test-output','m3');
-const edge = process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const sizes = [[380,550],[390,844],[440,660],[550,600],[600,940],[699,700],[700,550],[768,1024],[850,600],[900,600],[1000,680],[1024,768],[1180,800],[1280,720],[1300,820],[1440,1000],[1680,1050],[1920,1080]];
 const errors = [], issues = [];
 let checks=0;
@@ -161,6 +157,11 @@ async function draw(page,selector,from,to){
     await click('[data-action="edit-masks"]');
     await page.waitForFunction(()=>Celinium.state.mask.writer!==null);
     await draw(page,'#mask-canvas',[.48,.37],[.92,.8]);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#confirm-dialog[open]');
+    assert(await page.locator('#dialog[open] #mask-canvas').isVisible());
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('#confirm-dialog',{state:'hidden'});
     assert.equal(await page.evaluate(()=>Celinium.state.mask.writer.masks().length),1);
     await page.keyboard.press('Control+z');
     assert.equal(await page.evaluate(()=>Celinium.state.mask.writer.masks().length),0);
@@ -171,6 +172,14 @@ async function draw(page,selector,from,to){
     await sweep(page,'masked',[380,1180]);
     await click('[data-action="redo"]');
     await page.waitForSelector('#writing-canvas');
+    const coverage=await page.locator('.writer-frame .mask-region').evaluate(rect=>{
+      const {x,y,width,height}=rect.getBoundingClientRect();
+      return [document.elementFromPoint(x+width/2,y+height/2).id,getComputedStyle(rect).backdropFilter];
+    });
+    assert.deepEqual(coverage,['writing-canvas','blur(14px)']);
+    await click('[data-action="exit-writing"]');
+    assert(await page.locator('.stage-media.masked .mask-region').isVisible());
+    await click('[data-action="redo"]');
     await draw(page,'#writing-canvas',[.19,.85],[.52,.86]);
     await click('.rail-switch[data-action="theme"]');
     assert(await page.evaluate(()=>Celinium.state.writer.dirty));
@@ -183,6 +192,10 @@ async function draw(page,selector,from,to){
     await page.waitForSelector('.study-card.revealed .view-row');
     await sweep(page,'process-dark',[380,1180]);
     await click('[data-view="compare"]');
+    await click('[data-action="redo"]');
+    assert.equal(await page.locator('.writer-frame .mask-region').count(),0);
+    await click('[data-action="exit-writing"]');
+    assert(await page.locator('.compare-grid').isVisible());
     await click('.rail-switch[data-action="theme"]');
     await sweep(page,'compare',[380,390,700,1180]);
     await click('.compare-pane [data-action="zoom"]');

@@ -255,9 +255,9 @@ kbd { padding: 3px 9px; min-width: 28px; text-align: center; font-size: 13px; fo
 .chip.ink { background: var(--blue); color: var(--on-blue); }
 
 /* Dialogs and full-window feedback */
-#dialog { width: min(480px,calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 32px); color: var(--on-surface); background: var(--surface); border: 0; border-radius: 28px; padding: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-#dialog[open] { animation: enter-dialog .32s var(--emphasis); }
-#dialog::backdrop { background: var(--scrim); animation: fade-in .23s var(--standard); }
+#dialog,#confirm-dialog { width: min(480px,calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 32px); color: var(--on-surface); background: var(--surface); border: 0; border-radius: 28px; padding: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+:is(#dialog,#confirm-dialog)[open] { animation: enter-dialog .32s var(--emphasis); }
+:is(#dialog,#confirm-dialog)::backdrop { background: var(--scrim); animation: fade-in .23s var(--standard); }
 #dialog:has(.mask-sheet,.preview-sheet) { width: min(1100px,calc(100% - 32px)); }
 @keyframes enter-dialog { from { transform: translateY(12px) scale(.97); opacity: .3; } }
 .sheet { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
@@ -339,7 +339,7 @@ kbd { padding: 3px 9px; min-width: 28px; text-align: center; font-size: 13px; fo
   .btn-big { padding-inline: 32px; font-size: 23px; }
   .segmented button { padding: 0 14px; gap: 6px; font-size: 15px; }
   #snack { bottom: 12px; font-size: 14px; max-width: calc(100% - 24px); }
-  #dialog, #dialog:has(.mask-sheet,.preview-sheet) { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
+  #dialog, #confirm-dialog, #dialog:has(.mask-sheet,.preview-sheet) { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
   .sheet { padding: 16px; gap: 12px; }
   .confirm-sheet { padding: 24px; }
   .sheet h2 { font-size: 23px; }
