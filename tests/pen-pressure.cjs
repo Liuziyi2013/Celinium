@@ -1,8 +1,8 @@
 'use strict';
-const {chromium}=require('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {chromium, edge} = require('./browser.cjs');
 const path=require('path'),{pathToFileURL}=require('url'),assert=require('node:assert/strict');
 (async()=>{
-  const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
+  const browser=await chromium.launch({executablePath:edge,headless:true});
   const page=await browser.newPage({viewport:{width:1440,height:1000}});
   await page.goto(pathToFileURL(path.join(__dirname,'..','ui','index.html')).href);
   await page.click('[data-action="sample"]');await page.waitForSelector('.study-card');await page.click('[data-action="redo"]');await page.waitForSelector('#writing-canvas');

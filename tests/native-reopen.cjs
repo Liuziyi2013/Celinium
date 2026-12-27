@@ -1,9 +1,8 @@
 'use strict';
-const {chromium}=require('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {connectTestApp, output} = require('./native-context.cjs');
+const assert=require('node:assert/strict'),path=require('node:path');
 (async()=>{
-  const browser=await chromium.connectOverCDP('http://127.0.0.1:9333');
-  const page=browser.contexts().flatMap(c=>c.pages()).find(p=>p.url().includes('tauri.localhost'));
+  const {browser,page}=await connectTestApp();
   await page.waitForSelector('.study-card');
   await page.evaluate(()=>document.fonts.ready);
   const boot=await page.evaluate(()=>({cards:Object.keys(Celinium.state.cards).length,roundTotal:Celinium.state.round&&Celinium.state.round.total,limit:Celinium.state.limit,font:document.fonts.check('800 40px ChordWeave')}));
@@ -17,7 +16,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await page.waitForFunction(()=>{const i=document.querySelector('#dialog .preview-stage img');return i&&i.complete&&i.naturalWidth===1360&&i.naturalHeight===800});
   await page.click('[data-dialog-action="cancel"]');
   await page.click('#rail [data-page="review"]');await page.waitForSelector('.study-card');await page.waitForTimeout(1100);
-  await page.screenshot({path:path.join(__dirname,'..','test-output','34-native-reopened.png')});
+  await page.screenshot({path:path.join(output,'34-native-reopened.png')});
   console.log('NATIVE_REOPEN_OK',boot,saved.ink,saved.masks);
   await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

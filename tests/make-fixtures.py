@@ -4,12 +4,9 @@ from PIL import Image, ImageDraw, ImageFont
 out = Path(__file__).resolve().parents[1] / "test-output"
 out.mkdir(parents=True, exist_ok=True)
 def font(size, bold=False):
-    for name in (["msyhbd.ttc","simhei.ttf"] if bold else ["msyh.ttc","simsun.ttc"]):
-        try:
-            return ImageFont.truetype("C:/Windows/Fonts/" + name, size)
-        except OSError:
-            pass
-    return ImageFont.load_default()
+    face = ImageFont.truetype(str(out.parent / 'ui/fonts/Chordweave-VF.ttf'), size)
+    face.set_variation_by_axes([700 if bold else 450])
+    return face
 
 # A second subject: enough distinct content to verify inbox import, search and deletion.
 im = Image.new("RGB", (1100, 700), "#f5fbff")

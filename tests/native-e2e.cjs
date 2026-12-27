@@ -1,15 +1,12 @@
 'use strict';
-const {chromium} = require('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {connectTestApp, root, output} = require('./native-context.cjs');
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
-const root = 'C:/Users/Administrator/Documents/Celinium';
-const output = path.join(__dirname,'..','test-output');
+
 const readState = () => JSON.parse(fs.readFileSync(path.join(root,'state.json'),'utf8'));
 const gallery = name => path.join(root,'图库',name), thumbs = name => path.join(root,'缩略图',name+'.png'), ink = name => path.join(root,'过程图',name+'.png');
 const wait = (page, fn, arg) => page.waitForFunction(fn, arg, {timeout:12000});
 (async()=>{
-  const browser = await chromium.connectOverCDP('http://127.0.0.1:9333');
-  const page = browser.contexts().flatMap(c=>c.pages()).find(p=>p.url().includes('tauri.localhost'));
-  assert(page,'Celinium WebView page');
+  const {browser,page}=await connectTestApp();
   const errors=[]; page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(10000);
   await page.waitForSelector('.hero');
@@ -122,7 +119,7 @@ const wait = (page, fn, arg) => page.waitForFunction(fn, arg, {timeout:12000});
   await page.click('[data-dialog-action="cancel"]'); await page.click('[data-action="clear-search"]'); await wait(page,()=>document.querySelectorAll('.library-card').length===3);
   await page.waitForTimeout(500); await page.screenshot({path:path.join(output,'27-native-library.png')});
   await page.locator('.library-card').filter({hasText:'手机-浮力'}).locator('[data-action="delete"]').click();
-  await page.waitForSelector('#dialog[open]'); assert.match(await page.locator('#dialog').innerText(),/无法恢复/);
+  await page.waitForSelector('#confirm-dialog[open]'); assert.match(await page.locator('#confirm-dialog').innerText(),/无法恢复/);
   await page.click('[data-dialog-action="confirm"]'); await wait(page,()=>Object.keys(Celinium.state.cards).length===2);
   assert(!fs.existsSync(gallery(physicsName))); assert(!fs.existsSync(thumbs(physicsName))); state=readState(); assert(!(physicsName in state.cards));
   console.log('09 search, image preview, delete confirmation and disk cleanup');

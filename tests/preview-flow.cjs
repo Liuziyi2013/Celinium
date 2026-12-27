@@ -1,8 +1,8 @@
-const {chromium} = require('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const {chromium, edge} = require('./browser.cjs');
 const fs = require('fs'), path = require('path'), {pathToFileURL} = require('url');
 (async()=>{
   const out=path.join(__dirname,'..','test-output'); fs.mkdirSync(out,{recursive:true});
-  const browser = await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
+  const browser = await chromium.launch({executablePath:edge,headless:true});
   const page = await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
   const errors=[]; page.on('pageerror',e=>{errors.push(e.message);console.log('PAGEERROR',e.message)}); page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.log('CONSOLE',m.text())}});
   await page.goto(pathToFileURL(path.join(__dirname,'..','ui','index.html')).href);

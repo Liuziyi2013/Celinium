@@ -1,4 +1,6 @@
 $ErrorActionPreference = 'Stop'
+& node (Join-Path $PSScriptRoot 'native-context.cjs')
+if ($LASTEXITCODE -ne 0) { throw 'No isolated test window. Clipboard unchanged.' }
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 $original = [System.Windows.Forms.Clipboard]::GetDataObject()
@@ -7,7 +9,7 @@ $image = [System.Drawing.Image]::FromFile((Resolve-Path $fixture).Path)
 $exitCode = 1
 try {
     [System.Windows.Forms.Clipboard]::SetImage($image)
-    & 'C:\Users\Administrator\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe' (Join-Path $PSScriptRoot 'native-paste.cjs')
+    & node (Join-Path $PSScriptRoot 'native-paste.cjs')
     $exitCode = $LASTEXITCODE
 }
 finally {
