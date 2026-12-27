@@ -153,6 +153,8 @@ impl Library {
     pub fn new(root:PathBuf)->Self{let store=Store::open(&root);Self{root,store}}
     fn store(&mut self)->Result<&mut Store,String>{self.store.as_mut().map_err(|s|s.clone())}
     pub fn snapshot(&mut self)->Result<Snapshot,String>{
+        // An earlier lock or filesystem error can be resolved while this window stays open.
+        if self.store.is_err() {self.store=Store::open(&self.root);}
         let root=self.root.clone();let s=self.store()?;
         Ok(Snapshot{root,cards:s.data.cards.clone(),limit:s.limit,alerts:std::mem::take(&mut s.alerts)})
     }

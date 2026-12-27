@@ -27,7 +27,13 @@ fn imports_deduplicates_updates_and_reopens(){
     let root=scratch("core");let mut lib=Library::new(root.clone());
     let first=lib.insert(picture([235,90,64,255],120,80),"几何 错题").unwrap();
     assert_eq!(first.added.len(),1);assert_eq!(first.duplicates,0);
-    let name=first.added[0].clone();assert!(name.ends_with("几何 错题.png"));assert!(name.starts_with("2026"));
+    let name=first.added[0].clone();
+    let stamp=name.strip_suffix("-几何 错题.png").unwrap();
+    let (day,time)=stamp.split_once('-').unwrap();
+    assert_eq!(day,lib.snapshot().unwrap().cards[&name].progress.due.replace('-',""));
+    assert_eq!(day.len(),8);assert_eq!(time.len(),6);
+    assert!(day.bytes().chain(time.bytes()).all(|b|b.is_ascii_digit()));
+    assert!(&time[..2]<"24" && &time[2..4]<"60" && &time[4..]<"60");
     let duplicate=lib.insert(picture([235,90,64,255],120,80),"换了一个名字").unwrap();
     assert_eq!(duplicate.duplicates,1);assert!(duplicate.added.is_empty());
     assert_eq!(fs::read_dir(root.join("图库")).unwrap().count(),1);
@@ -90,6 +96,23 @@ fn ink_is_composited_over_original_and_delete_cleans_it(){
     let mut reopened=Library::new(root.clone());assert_eq!(reopened.snapshot().unwrap().cards[&name].ink.as_deref(),Some(stem.as_str()));
     reopened.delete(&name).unwrap();assert!(!file.exists());
     drop(reopened);fs::remove_dir_all(root).unwrap();
+}
+#[test]
+fn retry_opens_the_same_window_after_the_other_instance_exits(){
+    let root=scratch("retry");
+    let mut owner=Library::new(root.clone());
+    let mut waiting=Library::new(root.clone());
+    assert!(waiting.snapshot().is_err());
+    let name=owner.insert(picture([40,60,90,255],80,60),"新题").unwrap().added.remove(0);
+    owner.limit(17).unwrap();
+    assert!(waiting.snapshot().is_err());
+    drop(owner);
+    let snapshot=waiting.snapshot().unwrap();
+    assert_eq!(snapshot.limit,17);
+    assert!(snapshot.cards.contains_key(&name));
+    assert_eq!(only_name(&mut waiting),name);
+    assert!(Library::new(root.clone()).snapshot().is_err());
+    drop(waiting);fs::remove_dir_all(root).unwrap();
 }
 #[test]
 fn exclusive_lock_and_backup_recovery_protect_progress(){
