@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Celinium</title>
+  <script src="appearance.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="study.css">
+  <link rel="stylesheet" href="art.css">
+  <script defer src="icons.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="schedule.js"></script>
+  <script defer src="storage.js"></script>
+  <script defer src="writing.js"></script>
+  <script defer src="views.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="layout" id="shell">
+    <div id="mobile-top"></div>
+    <div id="nav-scrim" hidden data-action="close-menu"></div>
+    <aside id="rail" aria-label="主导航"></aside>
+    <main id="main">
+      <header id="header"></header>
+      <section id="page" tabindex="-1" aria-live="off"><div class="loading" role="status">正在打开本地题库…</div></section>
+    </main>
+  </div>
+  <input id="files" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif" multiple hidden>
+  <dialog id="dialog" aria-labelledby="dialogTitle"></dialog>
+  <dialog id="viewer" aria-labelledby="viewer-title"></dialog>
+  <div id="snack" role="status" aria-live="polite" hidden></div>
+  <div id="drop" hidden><div class="drop-card"><div id="drop-icon"></div><strong>松开，收入题库</strong><span>图片会保存在这台电脑上</span></div></div>
+</body>
+</html>

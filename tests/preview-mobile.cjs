@@ -1,0 +1,33 @@
+const {chromium} = require('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url');
+(async()=>{
+  const out=path.join(__dirname,'..','test-output'), url=pathToFileURL(path.join(__dirname,'..','ui','index.html')).href;
+  const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
+  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+  const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(url); await page.waitForSelector('.hero'); await page.waitForTimeout(600);
+  await page.screenshot({path:path.join(out,'12-mobile-empty.png')});
+  await page.locator('[data-action="sample"]').first().tap(); await page.waitForSelector('.study-card'); await page.waitForTimeout(600);
+  await page.screenshot({path:path.join(out,'13-mobile-blur.png')});
+  await page.locator('[data-action="reveal"]').tap(); await page.waitForSelector('.grade-bar'); await page.waitForTimeout(600);
+  await page.screenshot({path:path.join(out,'14-mobile-reveal.png')});
+  console.log('review overflow',await page.evaluate(()=>({doc:document.documentElement.scrollWidth,page:document.querySelector('#page').scrollWidth,client:document.querySelector('#page').clientWidth,targets:[...document.querySelectorAll('.study-card button')].map(b=>({a:b.getAttribute('aria-label')||b.textContent.trim().slice(0,10),h:b.getBoundingClientRect().height,w:b.getBoundingClientRect().width}))})));
+  await page.locator('[data-action="redo"]').tap(); await page.waitForSelector('#writing-canvas'); await page.waitForTimeout(550);
+  await page.screenshot({path:path.join(out,'15-mobile-writer.png')});
+  console.log('writer geometry',await page.evaluate(()=>({page:document.querySelector('#page').clientWidth,frame:[document.querySelector('#writer-frame').clientWidth,document.querySelector('#writer-frame').clientHeight],canvas:[document.querySelector('#writing-canvas').width,document.querySelector('#writing-canvas').height]})));
+  await page.locator('[data-action="exit-writing"]').tap(); await page.waitForSelector('.study-card');
+  const go=async name=>{
+    await page.locator('[data-action="menu"]').tap();
+    await page.locator('#rail [data-action="go"][data-page="'+name+'"]').tap();
+  };
+  await go('library'); await page.waitForSelector('.library-card'); await page.waitForTimeout(650);
+  await page.screenshot({path:path.join(out,'16-mobile-library.png')});
+  console.log('library geometry',await page.evaluate(()=>({page:[document.querySelector('#page').clientWidth,document.querySelector('#page').scrollWidth],card:[document.querySelector('.library-card').clientWidth,document.querySelector('.library-card').clientHeight]})));
+  await go('stats'); await page.waitForSelector('.stat-grid'); await page.waitForTimeout(650);
+  await page.screenshot({path:path.join(out,'17-mobile-stats.png'),fullPage:false});
+  console.log('stats geometry',await page.evaluate(()=>({page:[document.querySelector('#page').clientWidth,document.querySelector('#page').scrollWidth],stats:document.querySelector('.stat-grid').getBoundingClientRect().width})));
+  await go('settings'); await page.waitForSelector('.settings-card'); await page.waitForTimeout(650);
+  await page.screenshot({path:path.join(out,'18-mobile-settings.png')});
+  console.log('errors',errors);
+  await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

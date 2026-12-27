@@ -1,0 +1,15 @@
+{
+  "productName": "Celinium",
+  "version": "0.1.0",
+  "identifier": "com.celinium.app",
+  "build": {"frontendDist": "../ui"},
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [{"label":"main", "title":"Celinium", "width":1180, "height":800, "minWidth":380, "minHeight":550, "center":true, "dragDropEnabled":true, "backgroundColor":"#fefbff"}],
+    "security": {
+      "assetProtocol": {"enable":true,"scope":["$DOCUMENT/Celinium/图库/*", "$DOCUMENT/Celinium/过程图/*", "$DOCUMENT/Celinium/缩略图/*"]},
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost https://asset.localhost blob: data:; object-src 'none'; base-uri 'none'; frame-src 'none'"
+    }
+  },
+  "bundle": {"active":true, "targets":["nsis"], "icon":["icons/icon.ico"], "windows":{"webviewInstallMode":{"type":"skip"}}}
+}

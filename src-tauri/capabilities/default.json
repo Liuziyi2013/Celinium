@@ -1,0 +1,6 @@
+{
+  "identifier":"main-window",
+  "description":"Local review window and drag events",
+  "windows":["main"],
+  "permissions":["core:event:default", "core:window:allow-close", "core:window:allow-destroy"]
+}
