@@ -69,9 +69,18 @@ class StudyFlowTest {
         text("整张题图已模糊").assertExists()
     }
     private fun go(page: Page) {
-        if (ui.onAllNodesWithContentDescription("打开导航").fetchSemanticsNodes().isNotEmpty()) desc("打开导航").performClick()
-        ui.onNode(hasText(page.title) and hasClickAction()).performScrollTo().performClick()
-        waitFor { model.page == page && !model.drawer }
+        val tab = ui.onNode(hasText(page.title) and hasClickAction())
+        if (!tab.isDisplayed()) tab.performScrollTo()
+        tab.performClick()
+        waitFor { model.page == page }
+    }
+
+    @Test fun destinationsAreAvailableWithAnEmptyLibrary() {
+        desc("打开导航").assertDoesNotExist()
+        go(Page.REVIEW)
+        text("还没有题图").assertExists()
+        go(Page.HOME)
+        text("试试示例").assertExists()
     }
 
     @Test fun maskWriteCompareZoomGradeAndUndo() {

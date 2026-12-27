@@ -118,14 +118,14 @@ import kotlin.math.abs
 }
 
 @Composable internal fun Study(m: StudyModel, card: StudyCard, r: Round) {
-    val small = screen.height < 490
+    val small = screen.height < (if (screen.phone) 540 else 490)
     val phone = screen.phone
     val tabs = m.revealed && card.ink != null
     val inlineTabs = tabs && small && screen.width >= (if (r.queue.size > 1) 560 else 430)
     val cramped = phone && screen.short && tabs
     val splitTools = phone && !small && !cramped && r.queue.size > 1 && screen.width < 550
     Column(Modifier.fillMaxSize(),verticalArrangement=gap,horizontalAlignment=Alignment.CenterHorizontally) {
-        if (!small && !(cramped && screen.height < 560)) ReviewHeader(m,r)
+        if (!small && !(cramped && screen.height < 650)) ReviewHeader(m,r)
         Row(Modifier.fillMaxWidth().background(palette.surface,corner).padding(horizontal=if (phone || small) 10.dp else 20.dp,vertical=if (small || cramped) 0.dp else 8.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=gap) {
             if (splitTools) Column {

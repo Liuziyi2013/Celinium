@@ -4,7 +4,7 @@
         android:dataExtractionRules="@xml/backup_rules"
         android:fullBackupContent="false"
         android:usesCleartextTraffic="false"
-        android:label="Celinium"
+        android:label="${appLabel}"
         android:icon="@drawable/celinium"
         android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:exported="true"

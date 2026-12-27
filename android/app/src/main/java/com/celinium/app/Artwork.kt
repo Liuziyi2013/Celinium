@@ -9,6 +9,9 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.util.Xml
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,7 +36,7 @@ import org.xmlpull.v1.XmlPullParser
 import kotlin.math.max
 import kotlin.math.min
 
-private typealias DrawCommand = (NativeCanvas, Int) -> Unit
+private typealias DrawCommand = (NativeCanvas, Int, Float) -> Unit
 
 /** Paths and labels come from the same artwork as the desktop. Parse once, then draw natively. */
 internal class Artwork(context: Context) {
@@ -72,7 +75,7 @@ internal class Artwork(context: Context) {
                     when (xml.name) {
                         "scene" -> scene = null
                         "linearGradient" -> gradient = null
-                        "g" -> scene?.commands?.add { c,_ -> c.restore() }
+                        "g" -> scene?.commands?.add { c,_,_ -> c.restore() }
                     }
                     continue
                 }
@@ -92,9 +95,15 @@ internal class Artwork(context: Context) {
                     }
                     "g" -> {
                         val transform = attr("transform")
+                        val flower = attr("class") == "finish-flower"
                         val values = Regex("-?[0-9]+(?:[.][0-9]+)?").findAll(transform).map { it.value.toFloat() }.toList()
-                        scene!!.commands.add { c,_ ->
+                        scene!!.commands.add { c,_,progress ->
                             c.save()
+                            if (flower) {
+                                val scale = .6f + .4f * progress
+                                c.rotate(-42f * (1f - progress),300f,210f)
+                                c.scale(scale,scale,300f,210f)
+                            }
                             if (transform.startsWith("rotate")) c.rotate(values[0],values[1],values[2])
                             if (transform.startsWith("translate")) { c.translate(values[0],values[1]); c.scale(values[2],values[2]) }
                         }
@@ -107,7 +116,7 @@ internal class Artwork(context: Context) {
                             textAlign = if (attr("text-anchor") == "start") Paint.Align.LEFT else Paint.Align.CENTER
                         }
                         val text = xml.nextText()
-                        scene!!.commands.add { c,_ -> c.drawText(text,x,y,paint) }
+                        scene!!.commands.add { c,_,_ -> c.drawText(text,x,y,paint) }
                     }
                     "rect", "ellipse", "circle", "path" -> {
                         val x = number("x"); val y = number("y"); val rx = number("rx"); val ry = number("ry")
@@ -132,7 +141,7 @@ internal class Artwork(context: Context) {
                                 shader = gradients.getValue(fill.substringAfter('#').substringBefore(')')).shader(bounds)
                             } else if (fill != "currentColor") color = parseColor(fill)
                         }
-                        scene!!.commands.add { c,tint ->
+                        scene!!.commands.add { c,tint,_ ->
                             if (fill == "currentColor") paint.color = tint
                             c.drawPath(shape,paint)
                         }
@@ -154,12 +163,12 @@ internal class Artwork(context: Context) {
         iconPaint.color = tint
         canvas.save(); canvas.scale(side/24f,side/24f); canvas.drawPath(path,iconPaint); canvas.restore()
     }
-    fun scene(canvas: NativeCanvas, name: String, w: Float, h: Float, tint: Int, crop: Boolean = true) {
+    fun scene(canvas: NativeCanvas, name: String, w: Float, h: Float, tint: Int, crop: Boolean = true, bloom: Float = 1f) {
         val scene = scenes.getValue(name)
         val scale = if (crop) max(w / scene.width,h / scene.height) else min(w / scene.width,h / scene.height)
         canvas.save(); canvas.clipRect(0f,0f,w,h)
         canvas.translate((w-scene.width*scale)/2,(h-scene.height*scale)/2); canvas.scale(scale,scale)
-        for (command in scene.commands) command(canvas,tint)
+        for (command in scene.commands) command(canvas,tint,bloom)
         canvas.restore()
     }
     private val rolls = listOf(listOf("waves","chemistry","landscape","timer"),listOf("english","orbit","chart","waves"),
@@ -203,6 +212,20 @@ internal val LocalArt = staticCompositionLocalOf<Artwork> { error("Artwork missi
 @Composable internal fun Illustration(name: String, modifier: Modifier, tint: Color = Color.Unspecified, crop: Boolean = true) {
     val artwork = LocalArt.current
     Canvas(modifier) { artwork.scene(drawContext.canvas.nativeCanvas,name,size.width,size.height,tint.toArgb(),crop) }
+}
+/** Match the desktop flower's spring without moving the check, shadow or confetti. */
+@Composable internal fun FinishArt(modifier: Modifier) {
+    val art = LocalArt.current
+    val motion = LocalMotion.current
+    val bloom = remember { Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(motion) {
+        if (motion) bloom.animateTo(1f, tween(860, easing=CubicBezierEasing(.24f,1.38f,.36f,1f)))
+        else bloom.snapTo(1f)
+    }
+    Canvas(modifier) {
+        drawRect(Color(0xffc9b7ff))
+        art.scene(drawContext.canvas.nativeCanvas,"finish",size.width,size.height,0,crop=false,bloom=bloom.value)
+    }
 }
 @Composable internal fun Badge(name: String, side: Int, color: Color, glyph: Color) {
     Box(Modifier.size(side.dp),contentAlignment = Alignment.Center) {

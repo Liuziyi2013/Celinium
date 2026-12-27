@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
         when {
             key == KeyEvent.KEYCODE_ESCAPE && model.canBack -> model.back()
             event.isCtrlPressed && key == KeyEvent.KEYCODE_Z && model.editor != null && model.confirm == null -> model.undoEdit()
-            model.overlay || model.drawer -> return false
+            model.overlay -> return false
             event.isCtrlPressed && key == KeyEvent.KEYCODE_F -> model.go(Page.LIBRARY, true)
             event.isCtrlPressed && key == KeyEvent.KEYCODE_V && model.editor == null && !model.searchFocused -> pasteImage()
             !model.studying -> return false

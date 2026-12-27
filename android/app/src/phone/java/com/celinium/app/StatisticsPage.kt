@@ -45,8 +45,9 @@ import java.util.Locale
 
 @Composable internal fun Completed(m:StudyModel) {
     val stats=m.stats
-    val title=when { m.round?.finished==true -> "这一轮，收工！"; stats.studied>0 -> "今日已完成"; else -> "今天没有到期题" }
+    val title=when { stats.total==0 -> "还没有题图"; m.round?.finished==true -> "这一轮，收工！"; stats.studied>0 -> "今日已完成"; else -> "今天没有到期题" }
     val summary=when {
+        stats.total==0 -> "导入一张题图，就可以开始复习。"
         stats.due>0 -> "还有 "+stats.due+" 张题图到期，可以再练一轮。"
         stats.next!=null -> "下次复习在 "+stats.next.longDate()+"。"
         else -> "题库里的错题都已安排好复习时间。"
@@ -63,7 +64,7 @@ import java.util.Locale
                     Action("查看题库",if (screen.phone) null else "forward",Kind.OUTLINE,trailing=true) { m.go(Page.LIBRARY) }
                 }
             }
-        },{ mod -> Illustration("finish",mod.height(if (screen.phone) 260.dp else 310.dp).clip(corner)) })
+        },{ mod -> FinishArt(mod.height(if (screen.phone) (screen.height * .28f).coerceIn(140f,260f).dp else 310.dp).clip(corner)) })
         Metrics(m,true)
     }
 }

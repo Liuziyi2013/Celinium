@@ -2,7 +2,7 @@
 
 ## 安装与更新
 
-将 [正式版 APK](../dist/Celinium_0.1.0_Android.apk) 传到 Android 8.0 或更高版本的设备，用系统文件管理器打开并按提示安装。可用 [SHA-256 校验文件](../dist/Celinium_0.1.0_Android.apk.sha256) 核对文件。安装包在本地打包时生成，不随 Git 仓库分发。
+按设备选择 [手机与平板](../dist/Celinium_0.2.0_Android.apk)、[普通安卓手表](../dist/Celinium_0.2.0_AndroidWatch.apk) 或 [Wear OS](../dist/Celinium_0.2.0_WearOS.apk)。需要 Android 8.0 及以上。手机在紧凑布局使用底部导航。两种手表均可独立使用，在「设置」中可选择圆形或方形布局、调整界面缩放（75%–150%）。安装包和同名的 `.apk.sha256` 校验文件由本地构建生成，不随 Git 仓库分发。
 
 更新时直接安装使用同一密钥签名的新版，保留本机题库。**卸载或清除应用数据会删除题库，请先导出备份。**
 
@@ -21,6 +21,8 @@
 - 默认保留原件。开启「自动归档」后，处理成功的图片会移到「已收录」子目录。文件提供方不支持移动时，原件留在原处。断开连接不会移除已收录的题图。
 - 换机或卸载前，先保存手写和遮挡，再到「设置 → 本地存储 → 打开资料夹 → 导出备份」，用系统选择器将 ZIP 存到「下载」或其他独立位置。建议另存一份到电脑。备份含原题、已保存的过程图、遮挡和复习进度，请妥善保管。
 - 在新设备的同一页面点「导入备份」，选择可信的 Celinium ZIP，无需解压。已有题图会跳过，保留本机记录。未保存的草稿、收件箱授权不会迁移。每轮题量沿用接收设备的设置。
+
+手表缺少文件选择器时可用「设置 → 导入与备份 → 电脑传输」。在装有 Android Platform Tools 的电脑上运行 `./android/tools/watch-transfer.ps1 -Flavor wear -Serial 设备序列号 -Send 备份.zip`，然后在表上点「接收题库」。反向传输时先点「备份到手表」，再把命令中的 `-Send 备份.zip` 换成 `-Receive 输出目录`。普通安卓手表用 `-Flavor watch`。
 
 ## 构建与测试
 
@@ -46,13 +48,13 @@ python -X utf8 tests/inspect_font.py
 ```powershell
 $adb = "$env:ANDROID_HOME/platform-tools/adb.exe"
 $env:ANDROID_SERIAL = 'emulator-5576'
-& $adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-& $adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+& $adb install -r android/app/build/outputs/apk/phone/debug/app-phone-debug.apk
+& $adb install -r android/app/build/outputs/apk/androidTest/phone/debug/app-phone-debug-androidTest.apk
 & $adb shell am instrument -w com.celinium.app.debug.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 ## 正式版签名
 
-执行 `assembleRelease` 后，在仓库根目录运行 `& ./android/tools/package.ps1`。脚本核对清单、APK 签名、16 KB 对齐和内嵌资源，将 APK 与 SHA-256 校验文件写入 `dist/`。
+执行 `assembleRelease` 后，在仓库根目录运行 `& ./android/tools/package.ps1 -Flavor phone`。手表使用 `-Flavor watch` 或 `-Flavor wear`。脚本核对清单、APK 签名、16 KB 对齐和内嵌资源，将 APK 与 SHA-256 校验文件写入 `dist/`。
 
 只有首次建立独立签名身份才使用 `-CreateKey`。已有版本更新必须沿用原密钥。本地密钥库 `.tools/android-signing/celinium.p12` 和凭据文件 `password.dpapi` 均不纳入 Git。DPAPI 凭据依赖原 Windows 用户环境，单独复制这两个文件不能保证在另一台电脑上签名。请另行安全备份密钥库和可恢复的口令，切勿将凭据随 APK 分发。

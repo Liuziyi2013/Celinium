@@ -4,7 +4,7 @@ Celinium 是适用于 Windows 和 Android 的离线错题复习器。导入带�
 
 ## 安卓版
 
-在 Android 8.0 及以上设备上打开 [Celinium 0.1.0 APK](dist/Celinium_0.1.0_Android.apk) 安装。安卓版使用 Kotlin 和 Jetpack Compose，与桌面版共用 ChordWeave 字体和插画。**卸载或清除应用数据前，请在「设置 → 本地存储 → 打开资料夹」导出备份。** 详见[安卓使用、备份与构建说明](android/README.md)。
+在 Android 8.0 及以上设备上选择 [手机与平板](dist/Celinium_0.2.0_Android.apk)、[普通安卓手表](dist/Celinium_0.2.0_AndroidWatch.apk) 或 [Wear OS](dist/Celinium_0.2.0_WearOS.apk) 安装。安卓版使用 Kotlin 和 Jetpack Compose，与桌面版共用 ChordWeave 字体和插画。**卸载或清除应用数据前，请导出备份。** 详见[安卓使用、备份与构建说明](android/README.md)。
 
 ## Windows 版安装、运行与更新
 

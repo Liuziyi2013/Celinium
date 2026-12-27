@@ -21,9 +21,25 @@ android {
         applicationId = "com.celinium.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+        manifestPlaceholders["appLabel"] = "Celinium"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    flavorDimensions += "device"
+    productFlavors {
+        create("phone") { dimension = "device" }
+        for (target in listOf("watch", "wear")) {
+            create(target) {
+                dimension = "device"
+                applicationIdSuffix = ".$target"
+                manifestPlaceholders["appLabel"] = "Celinium Watch"
+            }
+        }
+    }
+    for (target in listOf("watch", "wear")) {
+        sourceSets[target].java.srcDir("src/wrist/java")
+        sourceSets["androidTest" + target.replaceFirstChar { it.uppercase() }].java.srcDir("src/androidTestWrist/java")
     }
     sourceSets["main"].apply {
         res.srcDir(shared.map { it.dir("res") })

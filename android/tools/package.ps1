@@ -1,28 +1,36 @@
 #Requires -Version 7.0
 # Sign the release built by Gradle. Use -CreateKey only for the first local release.
 [CmdletBinding()]
-param([switch] $CreateKey)
+param(
+    [ValidateSet('phone','wear','watch')][string] $Flavor = 'phone',
+    [switch] $CreateKey
+)
+$Flavor = $Flavor.ToLowerInvariant()
+$id = if ($Flavor -eq 'phone') { 'com.celinium.app' } else { "com.celinium.app.$Flavor" }
+$platform = @{ phone = 'Android'; wear = 'WearOS'; watch = 'AndroidWatch' }[$Flavor]
 $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $signing = Join-Path $repoRoot '.tools/android-signing'
 $store = Join-Path $signing 'celinium.p12'
 $secret = Join-Path $signing 'password.dpapi'
-$release = Join-Path $repoRoot 'android/app/build/outputs/apk/release'
+$release = Join-Path $repoRoot "android/app/build/outputs/apk/$Flavor/release"
 $meta = Get-Content -Raw -LiteralPath (Join-Path $release 'output-metadata.json') | ConvertFrom-Json
-if ($meta.applicationId -ne 'com.celinium.app' -or $meta.variantName -ne 'release' -or $meta.elements.Count -ne 1) {
+if ($meta.applicationId -ne $id -or $meta.variantName -ne "${Flavor}Release" -or $meta.elements.Count -ne 1) {
     throw 'Expected one Celinium release APK.'
 }
-$unsigned = Join-Path $release 'app-release-unsigned.apk'
+$unsigned = Join-Path $release "app-$Flavor-release-unsigned.apk"
 $tools = Join-Path $env:ANDROID_HOME 'build-tools/35.0.0'
 $signer = Join-Path $tools 'apksigner.bat'
 $align = Join-Path $tools 'zipalign.exe'
 $info = & (Join-Path $tools 'aapt.exe') dump badging $unsigned
-if ($LASTEXITCODE -or !($info -match "^package: name='com.celinium.app'") -or ($info -match 'application-debuggable|android.permission.INTERNET')) {
+if ($LASTEXITCODE -or !($info -match "^package: name='$([regex]::Escape($id))'") -or ($info -match 'application-debuggable|android.permission.INTERNET')) {
     throw 'Release manifest validation failed.'
 }
+$watchRequired = [bool]($info -match "^\s*uses-feature: name='android\.hardware\.type\.watch'")
+if ($watchRequired -ne ($Flavor -eq 'wear')) { throw 'Watch feature does not match the target.' }
 $version = $meta.elements[0].versionName
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Unexpected version.' }
-$name = "Celinium_${version}_Android.apk"
+$name = "Celinium_${version}_$platform.apk"
 $dest = Join-Path $repoRoot 'dist'
 $stage = Join-Path $release 'verified.apk'
 if ($CreateKey -and ((Test-Path -LiteralPath $store) -or (Test-Path -LiteralPath $secret))) {

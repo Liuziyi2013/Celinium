@@ -58,7 +58,6 @@ internal class StudyModel @JvmOverloads constructor(application: Application, va
     var query by mutableStateOf("")
     var focusSearch by mutableStateOf(false)
     var searchFocused by mutableStateOf(false)
-    var drawer by mutableStateOf(false)
     var importing by mutableStateOf(false); private set
     var busy by mutableStateOf(false); private set
     var editor by mutableStateOf<Editor?>(null); private set
@@ -75,7 +74,7 @@ internal class StudyModel @JvmOverloads constructor(application: Application, va
     val writing get() = editor?.masking == false
     val studying get() = page == Page.REVIEW && current != null && !writing
     val overlay get() = preview != null || zoom != null || confirm != null || sheet != null || editor?.masking == true || draftToRestore != null
-    val canBack get() = drawer || overlay || editor != null || page != Page.HOME
+    val canBack get() = overlay || editor != null || page != Page.HOME
 
     init { open() }
     fun notify(text: String, undo: (() -> Unit)? = null) { notice = Notice(text, undo) }
@@ -123,10 +122,9 @@ internal class StudyModel @JvmOverloads constructor(application: Application, va
     private fun resetView() { revealed = false; view = MediaView.QUESTION }
     fun go(target: Page, search: Boolean = false) {
         if (!ready || busy) return
-        drawer = false
         val move = {
             if (editor != null) discardEditor()
-            page = if (target == Page.REVIEW && data.cards.isEmpty()) Page.HOME else target
+            page = target
             focusSearch = search
             if (notice?.undo == null) notice = null
         }
@@ -234,6 +232,11 @@ internal class StudyModel @JvmOverloads constructor(application: Application, va
     }
     fun configure(change: (Preferences) -> Preferences) {
         task(false) { withContext(Dispatchers.IO) { store.configure(change(store.settings)) } }
+    }
+    /** Serialize local file transfers with edits, inbox polling and grading. */
+    fun transfer(operation: (Library) -> String) {
+        if (!ready || busy || editor != null) return
+        task { notify(withContext(Dispatchers.IO) { operation(store) }) }
     }
     fun archive(uri: Uri, restore: Boolean) {
         if (uri.scheme != "content") return
@@ -361,7 +364,6 @@ internal class StudyModel @JvmOverloads constructor(application: Application, va
             preview != null -> preview = null
             folder != null -> folder = null
             sheet != null -> if (!busy) sheet = null
-            drawer -> drawer = false
             draftToRestore != null -> recover(true)
             editor != null -> requestCloseEditor()
             page != Page.HOME -> go(Page.HOME)
