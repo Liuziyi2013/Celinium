@@ -1,0 +1,58 @@
+# Celinium 安卓版
+
+## 安装与更新
+
+将 [正式版 APK](../dist/Celinium_0.1.0_Android.apk) 传到 Android 8.0 或更高版本的设备，用系统文件管理器打开并按提示安装。可用 [SHA-256 校验文件](../dist/Celinium_0.1.0_Android.apk.sha256) 核对文件。安装包在本地打包时生成，不随 Git 仓库分发。
+
+更新时直接安装使用同一密钥签名的新版，保留本机题库。**卸载或清除应用数据会删除题库，请先导出备份。**
+
+## 收录与复习
+
+1. 首页点「导入题图」，用系统文件选择器多选图片。也可以从相册分享给 Celinium，或在支持的设备上粘贴、拖入图片。没有题图时可点「试试示例」。
+2. 在复习页点遮挡图标，拖出需要隐藏的答案区域并保存。没有设置局部区域时，题图默认整张模糊。
+3. 点笔形图标重做，点「保存过程」后可对照原题和笔迹。重新保存会更新该题的过程图，原图保留。点已揭晓的图片可双指缩放、拖动查看细节。
+4. 点「看答案」后选「忘了」「还行」或「熟了」安排下一次复习。误选时可在提示条点「撤销」。
+
+支持 JPG、PNG、WebP、GIF 和 BMP。单张最多 64 MB，单边不超过 16384 像素，总像素不超过 3600 万。HEIC 请先转为 JPEG。导入时会校正方向并按像素去重。
+
+## 收件箱与备份
+
+- 在「设置 → 本地存储 → 打开收件箱」选择一个专用文件夹并授权。应用可见时约每 2 秒检查一次，等文件大小和修改时间稳定后再收录。只检查所选文件夹的直接子文件。
+- 默认保留原件。开启「自动归档」后，处理成功的图片会移到「已收录」子目录。文件提供方不支持移动时，原件留在原处。断开连接不会移除已收录的题图。
+- 换机或卸载前，先保存手写和遮挡，再到「设置 → 本地存储 → 打开资料夹 → 导出备份」，用系统选择器将 ZIP 存到「下载」或其他独立位置。建议另存一份到电脑。备份含原题、已保存的过程图、遮挡和复习进度，请妥善保管。
+- 在新设备的同一页面点「导入备份」，选择可信的 Celinium ZIP，无需解压。已有题图会跳过，保留本机记录。未保存的草稿、收件箱授权不会迁移。每轮题量沿用接收设备的设置。
+
+## 构建与测试
+
+工程使用 Kotlin、Jetpack Compose 和 Material 3。需要 JDK 17 或兼容的 Android Studio JBR、Android SDK Platform 36、Build Tools 35.0.0 和 Platform Tools。保留完整仓库，构建时会从上级目录复制字体、许可和图标。修改桌面插画或图标后，在仓库根目录运行 `node android/tools/art.cjs` 更新两份安卓资源。
+
+在 Windows PowerShell 7 中从 D 盘的仓库根目录运行以下命令。预先设置 `JAVA_HOME`，示例假定 SDK 已安装在项目的 `.tools/android-sdk` 下。首次使用 Gradle Wrapper 需下载 Gradle 8.13 和依赖，已有缓存时可加 `--offline`。
+
+```powershell
+$root = (Get-Location).Path
+$env:ANDROID_HOME = "$root/.tools/android-sdk"
+$env:ANDROID_USER_HOME = "$root/.tools/android-user"
+$env:ANDROID_AVD_HOME = "$env:ANDROID_USER_HOME/avd"
+$env:GRADLE_USER_HOME = "$root/.tools/android-gradle"
+$env:TEMP = $env:TMP = "$root/.tools/android-tmp"
+New-Item -ItemType Directory -Force -Path $env:TEMP, "$root/.tools/android-home" | Out-Null
+$env:JAVA_TOOL_OPTIONS = "-Djava.io.tmpdir=`"$env:TEMP`" -Duser.home=`"$root/.tools/android-home`""
+./android/gradlew.bat -p android testDebugUnitTest assembleDebug assembleDebugAndroidTest lintDebug assembleRelease
+python -X utf8 tests/inspect_font.py
+```
+
+本机已装同版本 Gradle 时，可将 `./android/gradlew.bat` 换成 `gradle`。启动专用测试模拟器，将下方序列号替换为实际值。调试版包名带 `.debug`，存储与正式版隔离，设备测试使用临时题库。
+
+```powershell
+$adb = "$env:ANDROID_HOME/platform-tools/adb.exe"
+$env:ANDROID_SERIAL = 'emulator-5576'
+& $adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+& $adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+& $adb shell am instrument -w com.celinium.app.debug.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+## 正式版签名
+
+执行 `assembleRelease` 后，在仓库根目录运行 `& ./android/tools/package.ps1`。脚本核对清单、APK 签名、16 KB 对齐和内嵌资源，将 APK 与 SHA-256 校验文件写入 `dist/`。
+
+只有首次建立独立签名身份才使用 `-CreateKey`。已有版本更新必须沿用原密钥。本地密钥库 `.tools/android-signing/celinium.p12` 和凭据文件 `password.dpapi` 均不纳入 Git。DPAPI 凭据依赖原 Windows 用户环境，单独复制这两个文件不能保证在另一台电脑上签名。请另行安全备份密钥库和可恢复的口令，切勿将凭据随 APK 分发。

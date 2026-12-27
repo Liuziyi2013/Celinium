@@ -1,0 +1,66 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// Package the exact same variable font, artwork and license as the Windows build.
+val shared = layout.buildDirectory.dir("generated/celinium")
+val sharedResources by tasks.registering(Sync::class) {
+    into(shared)
+    val repo = rootProject.projectDir.parentFile
+    from(repo.resolve("ui/fonts/Chordweave-VF.ttf")) { into("res/font"); rename { "chordweave.ttf" } }
+    from(repo.resolve("licenses/ChordWeave-OFL.txt")) { into("assets") }
+    from(repo.resolve("src-tauri/icons/icon.png")) { into("res/drawable-nodpi"); rename { "celinium.png" } }
+}
+
+android {
+    namespace = "com.celinium.app"
+    compileSdk = 36
+    defaultConfig {
+        applicationId = "com.celinium.app"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    sourceSets["main"].apply {
+        res.srcDir(shared.map { it.dir("res") })
+        assets.srcDir(shared.map { it.dir("assets") })
+    }
+    buildFeatures { compose = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    buildTypes {
+        debug { applicationIdSuffix = ".debug" }
+        release { isMinifyEnabled = false }
+    }
+    packaging.resources.excludes += setOf("META-INF/AL2.0", "META-INF/LGPL2.1")
+    androidResources.noCompress += "ttf"
+}
+
+tasks.named("preBuild") { dependsOn(sharedResources) }
+
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+
+dependencies {
+    val bom = platform("androidx.compose:compose-bom:2025.10.01")
+    implementation(bom)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-compose:1.11.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")
+    implementation("androidx.exifinterface:exifinterface:1.4.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation(bom)
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+}

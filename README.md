@@ -1,8 +1,14 @@
 # Celinium · 错题盲盒
 
-Celinium 是 Windows 离线错题复习器。导入带答案的照片或截图，先遮住答案，手写重做，再根据掌握程度安排下次复习。应用使用 Tauri v2、Rust 和原生 HTML、CSS、JavaScript，运行时无需登录、联网、Node 或数据库。
+Celinium 是适用于 Windows 和 Android 的离线错题复习器。导入带答案的照片或截图，先遮住答案，手写重做，再根据掌握程度安排下次复习。两个版本都无需登录或联网。
 
-## 安装、运行与更新
+## 安卓版
+
+在 Android 8.0 及以上设备上打开 [Celinium 0.1.0 APK](dist/Celinium_0.1.0_Android.apk) 安装。安卓版使用 Kotlin 和 Jetpack Compose，与桌面版共用 ChordWeave 字体和插画。**卸载或清除应用数据前，请在「设置 → 本地存储 → 打开资料夹」导出备份。** 详见[安卓使用、备份与构建说明](android/README.md)。
+
+## Windows 版安装、运行与更新
+
+以下章节介绍 Windows 版。桌面应用使用 Tauri v2、Rust 和原生 HTML、CSS、JavaScript，运行时无需 Node 或数据库。
 
 - **推荐安装**：双击 [dist/Celinium_0.1.0_x64-setup.exe](dist/Celinium_0.1.0_x64-setup.exe)，按向导完成安装。这是面向 64 位 Windows 10 或更高版本的简体中文离线安装包。
 - **安装位置**：默认安装到 `%LOCALAPPDATA%\Programs\Celinium`，只对当前用户生效，不需要管理员权限。安装时会检查已有 Microsoft Edge WebView2 Runtime；缺少时给出提示，由用户另行安装。安装完成后会创建开始菜单快捷方式，完成页可以勾选「创建桌面快捷方式」。
@@ -87,7 +93,7 @@ Windows 安装包由项目内的脚本构建。打包需要 Python 3.11+、Pillo
     node tests/lifecycle.cjs
     node tests/material-ui.cjs
 
-- 字体检查读取打包用的 TTF，核对字重轴和前端、Rust 源码中的可打印字符。动画测试核对浏览器实际加载的字族和动态字重。
+- 字体检查读取打包用的 TTF，核对字重轴，以及前端、Rust、安卓 Kotlin 源码和安卓插画中的可打印字符。动画测试核对浏览器实际加载的字族和动态字重。
 - 11 项排程测试和 6 项 Rust 测试覆盖评分、排序、去重、进度恢复、收件箱、手写合成、删除清理和锁释放后的同窗口重试。
 - 浏览器测试使用 Edge 和 Playwright。`tests/material-ui.cjs` 在 18 种尺寸下执行 293 次界面检查，覆盖导航、深浅色、动效、长文件名、遮挡、对比、大图、撤销、触控目标和外部请求。`tests/lifecycle.cjs` 用私有内存题库模拟原生事件，验证重试、未保存遮挡、取消和确认关窗、保存失败、跨年和唤醒刷新。设置环境变量 `CAPTURE_M3=1` 可把截图更新到 `test-output/m3/`。预览使用模拟数据，不会读写真实题库。
 - 字体检查确认界面、Rust 源码和随安装包生成的文字都有 ChordWeave 字形；测试题图也使用同一字体。安装器隔离测试通过后会写入 `test-output/windows-installer.json`。

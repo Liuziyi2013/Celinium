@@ -1,0 +1,438 @@
+<art>
+<linearGradient id="planet" x1="10%" y1="0" x2="92%" y2="87%">
+        <stop stop-color="#edff88"/><stop offset=".34" stop-color="#fc9cce"/><stop offset=".68" stop-color="#865bf6"/><stop offset="1" stop-color="#362581"/>
+      </linearGradient>
+      <linearGradient id="sunset" x1="5%" y1="35%" x2="90%" y2="82%">
+        <stop stop-color="#ffadcf"/><stop offset=".5" stop-color="#ff9176"/><stop offset="1" stop-color="#ffcd5a"/>
+      </linearGradient>
+      <linearGradient id="sky" x1="0" y1="0" x2="10%" y2="100%">
+        <stop stop-color="#72a3fe"/><stop offset=".55" stop-color="#ffa1b2"/><stop offset="1" stop-color="#ffe17e"/>
+      </linearGradient>
+<scene name="geometry" width="240" height="362">
+<rect x="0" y="0" width="240" height="362" rx="0" fill="#5651ed"/>
+<text x="19" y="30" fill="#fff" font-size="13" font-weight="550" text-anchor="start">01   /   数学</text>
+<g transform="translate(213 26) scale(0.6)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#e9ff87"/>
+</g>
+<path d="M215.68 145.00Q231.64 174.91 202.86 192.84Q201.73 226.73 167.84 227.86Q149.91 256.64 120.00 240.68Q90.09 256.64 72.16 227.86Q38.27 226.73 37.14 192.84Q8.36 174.91 24.32 145.00Q8.36 115.09 37.14 97.16Q38.27 63.27 72.16 62.14Q90.09 33.36 120.00 49.32Q149.91 33.36 167.84 62.14Q201.73 63.27 202.86 97.16Q231.64 115.09 215.68 145.00Z" fill="url(#sunset)"/>
+<g transform="rotate(-12 120 145)">
+<path d="M57 94V191H184Z" fill="#fff8da"/>
+<path d="M57 94L184 191H132Z" fill="#fff0b2"/>
+<path d="M57 94V191H184ZM57 175H73V191" fill="none" stroke="#211743" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="46" y="148" fill="#211743" font-size="19" font-weight="600" text-anchor="middle">a</text>
+<text x="119" y="211" fill="#211743" font-size="19" font-weight="600" text-anchor="middle">b</text>
+<text x="134" y="139" fill="#211743" font-size="20" font-weight="600" text-anchor="middle">c</text>
+</g>
+<text x="120" y="283" fill="#e9ff87" font-size="32" font-weight="640" text-anchor="middle">a² + b² = c²</text>
+<rect x="18" y="310" width="143" height="34" rx="18" fill="#e9ff87"/>
+<text x="90" y="332" fill="#211743" font-size="16" font-weight="600" text-anchor="middle">勾股定理</text>
+<circle cx="183" cy="327" r="17" fill="#cac1ff"/>
+<path d="M175.8 327l4.95 5.1000000000000005 9.9 -10.5" fill="none" stroke="#211743" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="221" cy="327" r="17" fill="#cac1ff"/>
+<g transform="translate(221 327) scale(0.55)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#211743"/>
+</g>
+</scene>
+<scene name="orbit" width="240" height="333">
+<rect x="0" y="0" width="240" height="333" rx="0" fill="#111039"/>
+<text x="120" y="47" fill="#e4ddff" font-size="26" font-weight="520" text-anchor="middle">万有引力</text>
+<circle cx="54" cy="65" r="1.6" fill="#9686d8"/>
+<circle cx="115" cy="112" r="1.1" fill="#9686d8"/>
+<circle cx="176" cy="159" r="1.6" fill="#9686d8"/>
+<circle cx="20" cy="206" r="1.1" fill="#9686d8"/>
+<circle cx="81" cy="253" r="1.6" fill="#9686d8"/>
+<circle cx="142" cy="104" r="1.1" fill="#9686d8"/>
+<circle cx="203" cy="151" r="1.6" fill="#9686d8"/>
+<circle cx="47" cy="198" r="1.1" fill="#9686d8"/>
+<circle cx="108" cy="245" r="1.6" fill="#9686d8"/>
+<circle cx="169" cy="96" r="1.1" fill="#9686d8"/>
+<circle cx="13" cy="143" r="1.6" fill="#9686d8"/>
+<circle cx="74" cy="190" r="1.1" fill="#9686d8"/>
+<circle cx="135" cy="237" r="1.6" fill="#9686d8"/>
+<circle cx="196" cy="88" r="1.1" fill="#9686d8"/>
+<circle cx="40" cy="135" r="1.6" fill="#9686d8"/>
+<circle cx="101" cy="182" r="1.1" fill="#9686d8"/>
+<circle cx="162" cy="229" r="1.6" fill="#9686d8"/>
+<circle cx="223" cy="80" r="1.1" fill="#9686d8"/>
+<circle cx="67" cy="127" r="1.6" fill="#9686d8"/>
+<circle cx="128" cy="174" r="1.1" fill="#9686d8"/>
+<circle cx="189" cy="221" r="1.6" fill="#9686d8"/>
+<circle cx="33" cy="72" r="1.1" fill="#9686d8"/>
+<g transform="translate(184 83) scale(0.65)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#c2bcff"/>
+</g>
+<g transform="translate(40 218) scale(0.4)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#f5a8cf"/>
+</g>
+<g transform="rotate(-26 120 169)">
+<circle cx="120" cy="169" r="73" fill="url(#planet)"/>
+<path d="M47 153C-6 154-22 185 120 185S245 154 193 153" fill="none" stroke="#fff7c4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M47 148C-13 148-32 191 120 191S255 148 193 148" fill="none" stroke="#fff7c4" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="213" cy="181" r="9" fill="#e9ff87"/>
+</g>
+<text x="120" y="291" fill="#eee4ff" font-size="25" font-weight="600" text-anchor="middle">F = Gm₁m₂ / r²</text>
+<path d="M76 312q4.5 -5 9 0q4.5 5 9 0q4.5 -5 9 0q4.5 5 9 0q4.5 -5 9 0q4.5 5 9 0q4.5 -5 9 0q4.5 5 9 0q4.5 -5 9 0q4.5 5 9 0" fill="none" stroke="#a199ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</scene>
+<scene name="timer" width="240" height="315">
+<rect x="0" y="0" width="240" height="315" rx="0" fill="#221b31"/>
+<text x="21" y="33" fill="#ffdbfe" font-size="14" font-weight="580" text-anchor="start">专注计时</text>
+<path d="M208.82 143.00Q220.81 166.01 200.03 181.54Q200.84 207.47 175.38 212.45Q164.86 236.16 139.77 229.60Q120.00 246.40 100.23 229.60Q75.14 236.16 64.62 212.45Q39.16 207.47 39.97 181.54Q19.19 166.01 31.17 143.00Q19.19 119.99 39.97 104.46Q39.16 78.53 64.62 73.55Q75.14 49.84 100.23 56.40Q120.00 39.60 139.77 56.40Q164.86 49.84 175.38 73.55Q200.84 78.53 200.03 104.46Q220.81 119.99 208.82 143.00Z" fill="#cab6ff"/>
+<circle cx="120" cy="143" r="75" fill="#372165"/>
+<path d="M120 68a75 75 0 1 1-69 46" fill="none" stroke="#ffbbdd" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="51" cy="114" r="6" fill="#fff1b8"/>
+<text x="120" y="156" fill="#f4eaff" font-size="40" font-weight="610" text-anchor="middle">25:00</text>
+<rect x="18" y="254" width="146" height="42" rx="21" fill="#ceb9ff"/>
+<path d="M45 275q4.5 -7 9 0q4.5 7 9 0q4.5 -7 9 0q4.5 7 9 0q4.5 -7 9 0q4.5 7 9 0q4.5 -7 9 0q4.5 7 9 0q4.5 -7 9 0q4.5 7 9 0" fill="none" stroke="#34255a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="200" cy="275" r="21" fill="#ffbfeb"/>
+<path d="M194 265v20l16-10Z" fill="#211743"/>
+</scene>
+<scene name="english" width="240" height="346">
+<rect x="0" y="0" width="240" height="346" rx="0" fill="#f4c7ee"/>
+<text x="20" y="32" fill="#211743" font-size="13" font-weight="570" text-anchor="start">02   /   英语</text>
+<g transform="translate(212 29) scale(0.6)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#211743"/>
+</g>
+<rect x="18" y="54" width="204" height="198" rx="22" fill="#ffedcb"/>
+<g transform="rotate(16 123 150)">
+<path d="M191.00 149.00Q222.73 198.95 163.89 205.29Q144.62 261.24 102.98 219.19Q47.22 239.01 54.13 180.24Q3.87 149.00 54.13 117.76Q47.22 58.99 102.98 78.81Q144.62 36.76 163.89 92.71Q222.73 99.05 191.00 149.00Z" fill="#ff8c59"/>
+</g>
+<text x="117" y="180" fill="#402161" font-size="88" font-weight="720" text-anchor="middle">Aa</text>
+<g transform="translate(192 209) scale(0.8)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#211743"/>
+</g>
+<text x="22" y="289" fill="#211743" font-size="24" font-weight="680" text-anchor="start">remember</text>
+<text x="22" y="318" fill="#211743" font-size="15" font-weight="450" text-anchor="start">记住，想起</text>
+<circle cx="200" cy="302" r="21" fill="#391b63"/>
+<path d="M189 303h3m4-6v10m4-16v22m4-16v10m4-6h3" fill="none" stroke="#f6dcff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</scene>
+<scene name="landscape" width="240" height="354">
+<rect x="0" y="0" width="240" height="354" rx="0" fill="#d5edff"/>
+<rect x="12" y="12" width="216" height="235" rx="26" fill="url(#sky)"/>
+<circle cx="149" cy="95" r="43" fill="#fff99c"/>
+<path d="M12 169 68 98Q85 74 105 104L170 184L228 127V220Q228 247 202 247H38Q12 247 12 220Z" fill="#596fee"/>
+<path d="M12 202Q62 145 116 167T228 160V220Q228 247 202 247H38Q12 247 12 220Z" fill="#c3e966"/>
+<path d="M12 183Q43 162 109 203T228 191V220Q228 247 202 247H38Q12 247 12 220Z" fill="#0e604c"/>
+<path d="M12 219Q70 205 112 231L160 247H38Q12 247 12 219" fill="#433abb"/>
+<g transform="translate(43 62) scale(0.7)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="white"/>
+</g>
+<text x="19" y="287" fill="#211743" font-size="24" font-weight="620" text-anchor="start">等高线</text>
+<text x="19" y="319" fill="#211743" font-size="14" font-weight="520" text-anchor="start">地理   /   地形图</text>
+<path d="M223.64 299.00Q229.87 310.23 217.88 314.84Q215.42 327.45 203.28 323.27Q193.30 331.35 186.68 320.34Q173.84 320.11 175.85 307.43Q166.15 299.00 175.85 290.57Q173.84 277.89 186.68 277.66Q193.30 266.65 203.28 274.73Q215.42 270.55 217.88 283.16Q229.87 287.77 223.64 299.00Z" fill="#4843ba"/>
+<g transform="rotate(32 199 299)">
+<path d="M199 281L206 299H192Z" fill="#fff"/>
+<path d="M199 317L206 299H192Z" fill="#e9ff87"/>
+</g>
+</scene>
+<scene name="waves" width="240" height="326">
+<rect x="0" y="0" width="240" height="326" rx="0" fill="#092e43"/>
+<text x="120" y="42" fill="#e7fcff" font-size="16" font-weight="600" text-anchor="middle">三角函数</text>
+<rect x="16" y="63" width="208" height="178" rx="24" fill="#052033"/>
+<path d="M36 79v145" fill="none" stroke="#1b4056" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 79v145" fill="none" stroke="#1b4056" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M92 79v145" fill="none" stroke="#1b4056" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M120 79v145" fill="none" stroke="#1b4056" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M148 79v145" fill="none" stroke="#1b4056" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M176 79v145" fill="none" stroke="#1b4056" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M204 79v145" fill="none" stroke="#1b4056" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26 96h188" fill="none" stroke="#1b4056" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26 124h188" fill="none" stroke="#1b4056" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26 152h188" fill="none" stroke="#1b4056" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26 180h188" fill="none" stroke="#1b4056" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26 208h188" fill="none" stroke="#1b4056" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26 152h188M120 76v151" fill="none" stroke="#51899b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M27 152C74 360 166 -56 213 152" fill="none" stroke="#76e8c8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="120" cy="152" r="7" fill="#ffdf89"/>
+<text x="120" y="290" fill="#a7ffe8" font-size="30" font-weight="550" text-anchor="middle">y = sin x</text>
+</scene>
+<scene name="chart" width="240" height="289">
+<rect x="0" y="0" width="240" height="289" rx="0" fill="#f6f0ff"/>
+<text x="20" y="35" fill="#211743" font-size="14" font-weight="580" text-anchor="start">本周进度</text>
+<text x="20" y="91" fill="#211743" font-size="48" font-weight="660" text-anchor="start">86%</text>
+<path d="M214.40 66.00Q221.18 76.78 209.36 81.52Q208.51 94.23 196.16 91.11Q188.00 100.89 179.84 91.11Q167.49 94.23 166.64 81.52Q154.82 76.78 161.60 66.00Q154.82 55.22 166.64 50.48Q167.49 37.77 179.84 40.89Q188.00 31.11 196.16 40.89Q208.51 37.77 209.36 50.48Q221.18 55.22 214.40 66.00Z" fill="#d3b8ff"/>
+<path d="M176 66l8.25 8.5 16.5 -17.5" fill="none" stroke="#211743" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="19" y="115" width="24" height="111" rx="12" fill="#e1d9fe"/>
+<rect x="19" y="176" width="24" height="50" rx="12" fill="#7160e4"/>
+<text x="31" y="255" fill="#211743" font-size="12" font-weight="600" text-anchor="middle">一</text>
+<rect x="48" y="115" width="24" height="111" rx="12" fill="#e1d9fe"/>
+<rect x="48" y="139" width="24" height="87" rx="12" fill="#7160e4"/>
+<text x="60" y="255" fill="#211743" font-size="12" font-weight="600" text-anchor="middle">二</text>
+<rect x="77" y="115" width="24" height="111" rx="12" fill="#e1d9fe"/>
+<rect x="77" y="187" width="24" height="39" rx="12" fill="#7160e4"/>
+<text x="89" y="255" fill="#211743" font-size="12" font-weight="600" text-anchor="middle">三</text>
+<rect x="106" y="115" width="24" height="111" rx="12" fill="#e1d9fe"/>
+<rect x="106" y="156" width="24" height="70" rx="12" fill="#7160e4"/>
+<text x="118" y="255" fill="#211743" font-size="12" font-weight="600" text-anchor="middle">四</text>
+<rect x="135" y="115" width="24" height="111" rx="12" fill="#e1d9fe"/>
+<rect x="135" y="120" width="24" height="106" rx="12" fill="#f281aa"/>
+<text x="147" y="255" fill="#211743" font-size="12" font-weight="600" text-anchor="middle">五</text>
+<rect x="164" y="115" width="24" height="111" rx="12" fill="#e1d9fe"/>
+<rect x="164" y="155" width="24" height="71" rx="12" fill="#7160e4"/>
+<text x="176" y="255" fill="#211743" font-size="12" font-weight="600" text-anchor="middle">六</text>
+<rect x="193" y="115" width="24" height="111" rx="12" fill="#e1d9fe"/>
+<rect x="193" y="164" width="24" height="62" rx="12" fill="#7160e4"/>
+<text x="205" y="255" fill="#211743" font-size="12" font-weight="600" text-anchor="middle">日</text>
+</scene>
+<scene name="chemistry" width="240" height="350">
+<rect x="0" y="0" width="240" height="350" rx="0" fill="#ffdbec"/>
+<rect x="18" y="18" width="204" height="201" rx="22" fill="#fa97ba"/>
+<g transform="rotate(0 120 119)">
+<ellipse cx="120" cy="119" rx="85" ry="34" fill="none" stroke="#50275e" stroke-width="3"/>
+</g>
+<g transform="rotate(60 120 119)">
+<ellipse cx="120" cy="119" rx="85" ry="34" fill="none" stroke="#50275e" stroke-width="3"/>
+</g>
+<g transform="rotate(120 120 119)">
+<ellipse cx="120" cy="119" rx="85" ry="34" fill="none" stroke="#50275e" stroke-width="3"/>
+</g>
+<circle cx="120" cy="119" r="23" fill="#fff68d"/>
+<circle cx="66" cy="93" r="8" fill="#211743"/>
+<circle cx="180" cy="179" r="8" fill="#211743"/>
+<circle cx="138" cy="46" r="8" fill="#211743"/>
+<text x="22" y="265" fill="#211743" font-size="27" font-weight="600" text-anchor="start">原子结构</text>
+<text x="22" y="294" fill="#211743" font-size="14" font-weight="480" text-anchor="start">化学   /   微观世界</text>
+<rect x="22" y="316" width="196" height="9" rx="4.5" fill="#f3b6ce"/>
+<rect x="22" y="316" width="114" height="9" rx="4.5" fill="#211743"/>
+</scene>
+<scene name="files" width="400" height="200">
+<rect x="0" y="0" width="400" height="200" rx="0" fill="#b7e5ff"/>
+<g transform="rotate(-13 190 120)">
+<rect x="92" y="38" width="192" height="151" rx="22" fill="#153d8d"/>
+</g>
+<g transform="rotate(8 210 106)">
+<rect x="116" y="31" width="192" height="151" rx="22" fill="#effaff"/>
+<rect x="128" y="43" width="168" height="127" rx="14" fill="#84b2ff"/>
+<circle cx="173" cy="83" r="22" fill="#fffe88"/>
+<path d="M128 133L187 93L214 119L253 76L296 127V156Q296 170 282 170H142Q128 170 128 156Z" fill="#3331a1"/>
+<path d="M128 144Q168 110 223 140T296 135V156Q296 170 282 170H142Q128 170 128 156Z" fill="#927ffe"/>
+</g>
+<g transform="translate(76 37) scale(0.95)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#3651bd"/>
+</g>
+<g transform="translate(331 145) scale(1.55)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#2845c5"/>
+</g>
+</scene>
+<scene name="inbox" width="400" height="200">
+<rect x="0" y="0" width="400" height="200" rx="0" fill="#d1c2ff"/>
+<path d="M91 80Q91 65 106 65H162L181 82H299Q314 82 314 97V160Q314 178 296 178H109Q91 178 91 160Z" fill="#322170"/>
+<g transform="rotate(7 216 97)">
+<rect x="144" y="27" width="144" height="125" rx="17" fill="#fff3db"/>
+<path d="M163 57q5 -8 10 0q5 8 10 0q5 -8 10 0q5 8 10 0q5 -8 10 0q5 8 10 0q5 -8 10 0q5 8 10 0q5 -8 10 0q5 8 10 0" fill="none" stroke="#ff967e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="163" y="74" width="88" height="6" rx="3" fill="#f7b29d"/>
+</g>
+<path d="M90 179L74 106Q72 94 85 94H309Q324 94 320 107L307 164Q303 179 288 179Z" fill="#6950e8"/>
+<circle cx="204" cy="134" r="27" fill="#e9ff87"/>
+<path d="M204 118v30m-12-12 12 12 12-12" fill="none" stroke="#211743" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(102 42) scale(0.8)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#6442d6"/>
+</g>
+<g transform="translate(321 53) scale(1.25)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#6442d6"/>
+</g>
+</scene>
+<scene name="paste" width="400" height="200">
+<rect x="0" y="0" width="400" height="200" rx="0" fill="#f8c2ea"/>
+<path d="M135.16 154.00Q148.20 172.56 127.20 181.12Q128.14 203.78 105.84 199.63Q94.37 219.20 77.86 203.65Q57.64 213.92 52.15 191.91Q29.59 189.61 36.87 168.13Q19.13 154.00 36.87 139.87Q29.59 118.39 52.15 116.09Q57.64 94.08 77.86 104.35Q94.37 88.80 105.84 108.37Q128.14 104.22 127.20 126.88Q148.20 135.44 135.16 154.00Z" fill="#f791cb"/>
+<path d="M355.00 48.00Q366.44 64.28 348.02 71.79Q348.84 91.67 329.28 88.02Q319.22 105.19 304.74 91.55Q287.00 100.56 282.19 81.25Q262.39 79.24 268.78 60.40Q253.22 48.00 268.78 35.60Q262.39 16.76 282.19 14.75Q287.00 -4.56 304.74 4.45Q319.22 -9.19 329.28 7.98Q348.84 4.33 348.02 24.21Q366.44 31.72 355.00 48.00Z" fill="#ffe068"/>
+<g transform="rotate(-8 200 118)">
+<rect x="122" y="28" width="156" height="198" rx="23" fill="#6e2d86"/>
+<rect x="135" y="41" width="130" height="177" rx="13" fill="#fff4fd"/>
+<rect x="151" y="91" width="90" height="7" rx="4" fill="#cb96ed"/>
+<rect x="151" y="110" width="80" height="7" rx="4" fill="#cb96ed"/>
+<rect x="151" y="129" width="70" height="7" rx="4" fill="#cb96ed"/>
+<rect x="159" y="20" width="82" height="36" rx="12" fill="#381a5d"/>
+<circle cx="200" cy="26" r="16" fill="#381a5d"/>
+<circle cx="200" cy="26" r="6" fill="#f8c2ea"/>
+</g>
+<g transform="rotate(9 263 136)">
+<rect x="190" y="102" width="148" height="72" rx="20" fill="#382172"/>
+<text x="264" y="147" fill="white" font-size="26" font-weight="600" text-anchor="middle">Ctrl + V</text>
+</g>
+</scene>
+<scene name="library" width="560" height="200">
+<rect x="0" y="0" width="560" height="200" rx="0" fill="#d5c4ff"/>
+<g transform="rotate(-17 189 115)">
+<rect x="108" y="12" width="142" height="210" rx="23" fill="#5840c4"/>
+<text x="177" y="116" fill="#ffdaff" font-size="63" font-weight="650" text-anchor="middle">Aa</text>
+</g>
+<g transform="rotate(6 281 104)">
+<rect x="215" y="8" width="143" height="204" rx="24" fill="#ffc1e5"/>
+<path d="M332.64 90.00Q344.42 111.26 321.73 119.98Q317.09 143.84 294.10 135.93Q275.20 151.23 262.68 130.39Q238.37 129.96 242.17 105.95Q223.83 90.00 242.17 74.05Q238.37 50.04 262.68 49.61Q275.20 28.77 294.10 44.07Q317.09 36.16 321.73 60.02Q344.42 68.74 332.64 90.00Z" fill="#922863"/>
+<g transform="translate(286 90) scale(1.7)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#ffe7ae"/>
+</g>
+<rect x="233" y="163" width="104" height="8" rx="4" fill="#922863"/>
+</g>
+<g transform="rotate(23 371 133)">
+<rect x="322" y="32" width="135" height="200" rx="24" fill="#e3fd88"/>
+<path d="M345 60V141H433Z" fill="#5440cd"/>
+<rect x="345" y="157" width="90" height="7" rx="4" fill="#211743"/>
+</g>
+<g transform="translate(61 63) scale(1.45)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#211743"/>
+</g>
+<g transform="translate(485 135) scale(1.6)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#6442d6"/>
+</g>
+<g transform="translate(509 58) scale(0.65)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#6442d6"/>
+</g>
+</scene>
+<scene name="settings" width="560" height="200">
+<rect x="0" y="0" width="560" height="200" rx="0" fill="#ffd1e7"/>
+<g transform="rotate(-10 278 90)">
+<rect x="116" y="23" width="230" height="68" rx="34" fill="#78345d"/>
+<circle cx="310" cy="57" r="28" fill="#ffb3e0"/>
+<path d="M299.44 57l7.260000000000001 7.48 14.520000000000001 -15.399999999999999" fill="none" stroke="#78345d" stroke-width="3.52" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="153" y="111" width="270" height="68" rx="34" fill="#f599cb"/>
+<circle cx="188" cy="145" r="28" fill="#542144"/>
+<path d="M179 136l18 18m-18 0 18-18" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M443.72 47.00Q453.88 60.10 438.53 66.36Q440.78 82.78 424.36 80.53Q418.10 95.88 405.00 85.72Q391.90 95.88 385.64 80.53Q369.22 82.78 371.47 66.36Q356.12 60.10 366.28 47.00Q356.12 33.90 371.47 27.64Q369.22 11.22 385.64 13.47Q391.90 -1.88 405.00 8.28Q418.10 -1.88 424.36 13.47Q440.78 11.22 438.53 27.64Q453.88 33.90 443.72 47.00Z" fill="#fdea8f"/>
+<g transform="translate(405 47) scale(1.45)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#211743"/>
+</g>
+<g transform="translate(101 150) scale(1.25)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#78345d"/>
+</g>
+</scene>
+<scene name="stats" width="560" height="200">
+<rect x="0" y="0" width="560" height="200" rx="0" fill="#badaff"/>
+<rect x="72" y="118" width="55" height="200" rx="28" fill="#6563ef"/>
+<rect x="137" y="80" width="55" height="200" rx="28" fill="#233973"/>
+<rect x="202" y="110" width="55" height="200" rx="28" fill="#6759d7"/>
+<rect x="267" y="29" width="55" height="200" rx="28" fill="#4533bd"/>
+<rect x="332" y="71" width="55" height="200" rx="28" fill="#6d66ee"/>
+<rect x="397" y="100" width="55" height="200" rx="28" fill="#8b78ff"/>
+<path d="M60 138Q172 40 234 90T352 69T486 44" fill="none" stroke="#efff92" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="390" cy="50" r="13" fill="#efff92"/>
+<g transform="translate(469 123) scale(1.45)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#211743"/>
+</g>
+</scene>
+<scene name="cards" width="100" height="100">
+<path d="M95.33 50.00Q102.37 64.03 89.25 72.66Q88.34 88.34 72.66 89.25Q64.03 102.37 50.00 95.33Q35.97 102.37 27.34 89.25Q11.66 88.34 10.75 72.66Q-2.37 64.03 4.67 50.00Q-2.37 35.97 10.75 27.34Q11.66 11.66 27.34 10.75Q35.97 -2.37 50.00 4.67Q64.03 -2.37 72.66 10.75Q88.34 11.66 89.25 27.34Q102.37 35.97 95.33 50.00Z" fill="currentColor"/>
+</scene>
+<scene name="check" width="100" height="100">
+<path d="M91.00 50.00Q105.85 82.25 70.50 85.51Q50.00 114.49 29.50 85.51Q-5.85 82.25 9.00 50.00Q-5.85 17.75 29.50 14.49Q50.00 -14.49 70.50 14.49Q105.85 17.75 91.00 50.00Z" fill="currentColor"/>
+</scene>
+<scene name="star" width="100" height="100">
+<path d="M96.00 50.00Q103.50 67.38 87.21 77.04Q83.06 95.51 64.21 93.75Q50.00 106.25 35.79 93.75Q16.94 95.51 12.79 77.04Q-3.50 67.38 4.00 50.00Q-3.50 32.62 12.79 22.96Q16.94 4.49 35.79 6.25Q50.00 -6.25 64.21 6.25Q83.06 4.49 87.21 22.96Q103.50 32.62 96.00 50.00Z" fill="currentColor"/>
+</scene>
+<scene name="clock" width="100" height="100">
+<g transform="rotate(45 50 50)">
+<rect x="10" y="10" width="80" height="80" rx="23" fill="currentColor"/>
+</g>
+</scene>
+<scene name="finish" width="600" height="420">
+<rect x="0" y="0" width="600" height="420" rx="0" fill="#c9b7ff"/>
+<g transform="translate(18 9) scale(0.4)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#211743"/>
+</g>
+<g transform="rotate(43 105 88)">
+<rect x="101" y="76" width="9" height="23" rx="2" fill="#5857e7"/>
+</g>
+<g transform="rotate(86 192 167)">
+<rect x="188" y="155" width="9" height="23" rx="5" fill="#fa81b4"/>
+</g>
+<g transform="translate(279 246) scale(0.55)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#fff4ed"/>
+</g>
+<g transform="rotate(172 366 325)">
+<rect x="362" y="313" width="9" height="23" rx="5" fill="#e9ff87"/>
+</g>
+<g transform="rotate(215 453 404)">
+<rect x="449" y="392" width="9" height="23" rx="2" fill="#211743"/>
+</g>
+<g transform="translate(540 79) scale(0.7)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#5857e7"/>
+</g>
+<g transform="rotate(301 63 158)">
+<rect x="59" y="146" width="9" height="23" rx="2" fill="#fa81b4"/>
+</g>
+<g transform="rotate(344 150 237)">
+<rect x="146" y="225" width="9" height="23" rx="5" fill="#fff4ed"/>
+</g>
+<g transform="translate(237 316) scale(0.85)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#e9ff87"/>
+</g>
+<g transform="rotate(430 324 395)">
+<rect x="320" y="383" width="9" height="23" rx="5" fill="#211743"/>
+</g>
+<g transform="rotate(473 411 70)">
+<rect x="407" y="58" width="9" height="23" rx="2" fill="#5857e7"/>
+</g>
+<g transform="translate(498 149) scale(1)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#fa81b4"/>
+</g>
+<g transform="rotate(559 21 228)">
+<rect x="17" y="216" width="9" height="23" rx="2" fill="#fff4ed"/>
+</g>
+<g transform="rotate(602 108 307)">
+<rect x="104" y="295" width="9" height="23" rx="5" fill="#e9ff87"/>
+</g>
+<g transform="translate(195 386) scale(1.15)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#211743"/>
+</g>
+<g transform="rotate(688 282 61)">
+<rect x="278" y="49" width="9" height="23" rx="5" fill="#5857e7"/>
+</g>
+<g transform="rotate(731 369 140)">
+<rect x="365" y="128" width="9" height="23" rx="2" fill="#fa81b4"/>
+</g>
+<g transform="translate(456 219) scale(0.4)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#fff4ed"/>
+</g>
+<g transform="rotate(817 543 298)">
+<rect x="539" y="286" width="9" height="23" rx="2" fill="#e9ff87"/>
+</g>
+<g transform="rotate(860 66 377)">
+<rect x="62" y="365" width="9" height="23" rx="5" fill="#211743"/>
+</g>
+<g transform="translate(153 52) scale(0.55)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#5857e7"/>
+</g>
+<g transform="rotate(946 240 131)">
+<rect x="236" y="119" width="9" height="23" rx="5" fill="#fa81b4"/>
+</g>
+<g transform="rotate(989 327 210)">
+<rect x="323" y="198" width="9" height="23" rx="2" fill="#fff4ed"/>
+</g>
+<g transform="translate(414 289) scale(0.7)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#e9ff87"/>
+</g>
+<g transform="rotate(1075 501 368)">
+<rect x="497" y="356" width="9" height="23" rx="2" fill="#211743"/>
+</g>
+<g transform="rotate(1118 24 43)">
+<rect x="20" y="31" width="9" height="23" rx="5" fill="#5857e7"/>
+</g>
+<g transform="translate(111 122) scale(0.85)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#fa81b4"/>
+</g>
+<g transform="rotate(1204 198 201)">
+<rect x="194" y="189" width="9" height="23" rx="5" fill="#fff4ed"/>
+</g>
+<g transform="rotate(1247 285 280)">
+<rect x="281" y="268" width="9" height="23" rx="2" fill="#e9ff87"/>
+</g>
+<g transform="rotate(-12 300 210)">
+<path d="M461.98 210.00Q492.74 261.64 440.28 290.99Q441.10 351.10 380.99 350.28Q351.64 402.74 300.00 371.98Q248.36 402.74 219.01 350.28Q158.90 351.10 159.72 290.99Q107.26 261.64 138.02 210.00Q107.26 158.36 159.72 129.01Q158.90 68.90 219.01 69.72Q248.36 17.26 300.00 48.02Q351.64 17.26 380.99 69.72Q441.10 68.90 440.28 129.01Q492.74 158.36 461.98 210.00Z" fill="#4934b4"/>
+<g class="finish-flower">
+<path d="M447.60 210.00Q479.11 257.99 427.83 283.80Q431.12 341.12 373.80 337.83Q347.99 389.11 300.00 357.60Q252.01 389.11 226.20 337.83Q168.88 341.12 172.17 283.80Q120.89 257.99 152.40 210.00Q120.89 162.01 172.17 136.20Q168.88 78.88 226.20 82.17Q252.01 30.89 300.00 62.40Q347.99 30.89 373.80 82.17Q431.12 78.88 427.83 136.20Q479.11 162.01 447.60 210.00Z" fill="#e9ff87"/>
+</g>
+<circle cx="300" cy="210" r="103" fill="#f7ffbe"/>
+<path d="M245.76 210l37.29 38.42 74.58 -79.1" fill="none" stroke="#4627ab" stroke-width="18.080000000000002" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(136 127) scale(1.7)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="white"/>
+</g>
+<g transform="translate(445 310) scale(2.45)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#ff8aac"/>
+</g>
+<g transform="translate(493 243) scale(0.95)">
+<path d="M0-20Q2-2 20 0Q2 2 0 20Q-2 2-20 0Q-2-2 0-20" fill="#211743"/>
+</g>
+</scene>
+</art>

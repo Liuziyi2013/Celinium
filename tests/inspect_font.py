@@ -59,6 +59,8 @@ for i in range(record_count):
 print("cmap codepoints", len(covered))
 sources = [p for p in ui.rglob('*') if p.suffix in {'.html', '.css', '.js'}]
 sources += [p for p in (ui.parent / 'src-tauri' / 'src').glob('*.rs') if p.name != 'tests.rs']
+android = ui.parent / 'android' / 'app' / 'src' / 'main'
+sources += list(android.rglob('*.kt')) + list(android.glob('assets/art.xml'))
 used = {ord(ch) for p in sources for ch in p.read_text(encoding='utf-8-sig') if ch.isprintable()}
 missing = sorted(used - covered)
 print('App sources', len(sources), 'distinct characters', len(used), 'missing', len(missing))
