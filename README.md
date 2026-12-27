@@ -2,12 +2,15 @@
 
 Celinium 是 Windows 离线错题复习器。导入带答案的照片或截图，先遮住答案，手写重做，再根据掌握程度安排下次复习。应用使用 Tauri v2、Rust 和原生 HTML、CSS、JavaScript，运行时无需登录、联网、Node 或数据库。
 
-## 运行与更新
+## 安装、运行与更新
 
-- 本机双击 [dist/Celinium.exe](dist/Celinium.exe)。需要 Microsoft Edge WebView2 Runtime，运行时请将 `WebView2Loader.dll` 与程序放在同一目录。
-- 复制到其他电脑时，将 [Celinium-M3E-Windows-x64.zip](Celinium-M3E-Windows-x64.zip) 完整解压后运行。压缩包只含程序和 DLL，不含题图、学习记录或设置。
-- 更新前先保存手写笔迹并退出旧窗口，再运行新版。默认数据目录为 `%USERPROFILE%\Documents\Celinium\`，也可以从「设置 → 本地存储 → 打开资料夹」定位。更新程序沿用原有题库。
+- **推荐安装**：双击 [dist/Celinium_0.1.0_x64-setup.exe](dist/Celinium_0.1.0_x64-setup.exe)，按向导完成安装。这是面向 64 位 Windows 10 或更高版本的简体中文离线安装包。
+- **安装位置**：默认安装到 `%LOCALAPPDATA%\Programs\Celinium`，只对当前用户生效，不需要管理员权限。安装时会检查已有 Microsoft Edge WebView2 Runtime；缺少时给出提示，由用户另行安装。安装完成后会创建开始菜单快捷方式，完成页可以勾选「创建桌面快捷方式」。
+- **升级、修复和卸载**：再次运行同版或更新版本的安装包会更新程序文件，保留原有题库、手写过程和设置。安装和卸载会检查 Celinium 是否仍占用程序文件。卸载会移除 Celinium 创建的程序文件和快捷方式，保留用户题库，也会保留用户自行创建或替换过的无关快捷方式。
+- **便携运行**：也可以不安装，将 [Celinium-M3E-Windows-x64.zip](Celinium-M3E-Windows-x64.zip) 完整解压后运行 `Celinium.exe`。压缩包包含程序、`WebView2Loader.dll` 和字体许可 [ChordWeave-OFL.txt](licenses/ChordWeave-OFL.txt)，不含题图、学习记录或设置。直接运行 [dist/Celinium.exe](dist/Celinium.exe) 时需将 DLL 放在同一目录。
+- **数据位置**：默认数据目录为 `%USERPROFILE%\Documents\Celinium`，安装与卸载不会修改它，也可从「设置 → 本地存储 → 打开资料夹」定位。更新前先保存手写笔迹并退出旧窗口，再运行新版；应用会沿用原有题库。
 - 空题库从首页开始。点击「试试示例」会把一张几何题加入题库。已有到期题时，启动直接进入复习，点「首页」可以随时返回导入入口。
+- [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt) 列出安装包、便携压缩包和三个运行文件的 SHA-256。安装包与程序尚未做商业代码签名，Windows 可能显示「未知发布者」提示。
 
 ## 界面与字体
 
@@ -25,12 +28,12 @@ Celinium 是 Windows 离线错题复习器。导入带答案的照片或截图�
 | 收录题图 | 多选图片、拖入窗口，或按 `Win + Shift + S` 截图后回到应用按 `Ctrl + V`。按规范化像素去重。 |
 | 搜索题库 | 点击放大镜或按 `Ctrl + F`，可搜索完整文件名，忽略大小写。 |
 | 切题和揭晓 | 用 `←`、`→` 或横向滑动切换。按空格或点「看答案」揭晓。 |
-| 局部遮挡 | 默认整图模糊 14 px。在「局部遮挡」拖出最多 64 个区域，点选可移除，清空后保存恢复整图模糊。 |
+| 局部遮挡 | 默认整图模糊 14 px。在「局部遮挡」拖出最多 64 个区域，点选可移除，清空后保存恢复整图模糊。未保存的修改在取消、关闭窗口或按 `Esc` 时会先询问。 |
 | 评分 | 揭晓后按 `1` 忘了、`2` 还行、`3` 熟了。立即保存，提示条可撤销。评为「忘了」会回到队尾，同一张最多再抽两次。 |
-| 手写重做 | 点击「重做」。触控笔支持压感，鼠标和手指默认等宽。可用红笔、橡皮、撤销、清空。`Ctrl + Z` 可撤销笔画或遮挡。离开有未保存笔迹的画布前会提示确认。 |
+| 手写重做 | 点击「重做」。触控笔支持压感，鼠标和手指默认等宽。可用红笔、橡皮、撤销、清空。`Ctrl + Z` 可撤销笔画或遮挡。未揭晓的局部遮挡会继续遮在手写底图上。离开或关闭有未保存笔迹的窗口前会提示确认，取消后可以继续书写。保存失败会保留笔迹。 |
 | 对比与放大 | 保存笔迹后可切换题目、我的过程和并排对比。点击已揭晓的题图或题库预览进入大图，按 `+`、`-` 在 100%–600% 间缩放，拖动平移，`0` 适应窗口，双击在适应窗口和 200% 之间切换，`Esc` 退出。 |
 | 设置题量 | 每轮默认 20 张，可调至 1–200 张，下轮生效。按到期日从早到晚排列，同日优先复习遗忘次数多的题。 |
-| 统计 | 查看总数、今日到期和已复习数量、未来一周的到期分布及最多 5 张常忘题。 |
+| 统计 | 查看总数、今日到期和已复习数量、未来一周的到期分布及最多 5 张常忘题。跨午夜或从睡眠唤醒后会刷新日期和复习队列，未完成的一轮和正在书写的画布会保留。 |
 
 ## 本地数据与隐私
 
@@ -43,7 +46,7 @@ Celinium 是 Windows 离线错题复习器。导入带答案的照片或截图�
 | `state.json` 和 `state.json.bak` | 复习进度、遮挡区域、过程图文件名及备份。 |
 | `config.json` | 每轮题量。主题和动效偏好单独保存在本机 WebView2 的 localStorage。 |
 
-程序用本地 asset protocol 读取题图，启用单实例文件锁、原子写入和备份恢复。删除卡片会同时删除原图、缩略图、过程图和复习记录，请在确认前核对。备份时退出程序，复制整个数据目录。
+程序用本地 asset protocol 读取题图，启用单实例文件锁、原子写入和备份恢复。若另一个 Celinium 实例占用了题库，启动时的「再试一次」会在原窗口重新打开题库。删除卡片会同时删除原图、缩略图、过程图和复习记录，请在确认前核对。备份时退出程序，复制整个数据目录。
 
 支持 JPG、PNG、WebP、GIF、BMP，单张最大 64 MB，单边不超过 16384 像素，总像素不超过 3600 万。HEIC 请先转为 JPEG，或在 iPhone 相机设置里选「兼容性最佳」。
 
@@ -61,13 +64,19 @@ Celinium 是 Windows 离线错题复习器。导入带答案的照片或截图�
 | `ui/storage.js`、`ui/schedule.js`、`ui/writing.js` | 本地存储桥接、复习排程、手写和遮挡 |
 | `src-tauri/src/` | 桌面命令、题库、图片和笔迹合成、测试 |
 
-安装 Rust、MSVC Build Tools、WebView2 和 Tauri CLI 后，在 `src-tauri` 运行 `cargo tauri dev` 或 `cargo tauri build`。前端无需构建步骤。
-
-本机已有项目专用的 Rust GNU 和 LLVM-MinGW 工具链。在项目根目录执行以下命令可离线重建并验证便携版。
+安装 Rust、MSVC Build Tools、WebView2 和 Tauri CLI 后，在 `src-tauri` 运行 `cargo tauri dev` 或 `cargo tauri build`。前端无需构建步骤。本机已有项目专用的 Rust GNU 和 LLVM-MinGW 工具链。在项目根目录执行以下命令可离线重建并验证便携版。
 
     python .tools/build.py build --release --offline --locked
     python .tools/build.py test --release --offline --locked
     python .tools/portable.py
+
+Windows 安装包由项目内的脚本构建。打包需要 Python 3.11+、Pillow、7-Zip，以及 NSIS 3。脚本优先使用 `.tools/nsis-3.13/Bin/makensis.exe`，也可通过 `MAKENSIS` 指定编译器。安装器脚本只有 `.tools/build.py` 和 `.tools/portable.py` 纳入 Git，编译器、Rust 工具链、目标目录与下载缓存均留在本机并被忽略。
+
+    python -X utf8 packaging/windows/build.py
+    python -X utf8 tests/windows-installer.py
+
+- `packaging/windows/assets.py` 从同一份 ChordWeave 生成安装向导专用子集和插画。`packaging/windows/installer.nsi` 定义当前用户安装、升级、修复、文件占用检查、防降级和保留用户数据的卸载规则。`packaging/windows/build.py` 编译安装器，解包比对随附文件的哈希并更新 `dist/SHA256SUMS.txt`。
+- `tests/windows-installer.py` 另外编译只允许写入 `test-output` 的测试安装器，在含空格和中文的临时目录、独立的测试注册表键下验证冲突保护、文件占用、防降级、覆盖升级、修复、桌面快捷方式、卸载和用户文件保留。它不会安装正式安装包到真实目录。
 
 ## 验证
 
@@ -75,9 +84,12 @@ Celinium 是 Windows 离线错题复习器。导入带答案的照片或截图�
     node tests/schedule.test.cjs
     node tests/font-animation.cjs
     node tests/pen-pressure.cjs
+    node tests/lifecycle.cjs
     node tests/material-ui.cjs
 
 - 字体检查读取打包用的 TTF，核对字重轴和前端、Rust 源码中的可打印字符。动画测试核对浏览器实际加载的字族和动态字重。
-- 11 项排程测试和 5 项 Rust 测试覆盖评分、排序、去重、进度恢复、收件箱、手写合成与删除清理。
-- 浏览器测试使用 Edge 和 Playwright。`tests/material-ui.cjs` 在 18 种尺寸下执行 293 次界面检查，覆盖导航、深浅色、动效、长文件名、遮挡、对比、大图、撤销、触控目标和外部请求。设置环境变量 `CAPTURE_M3=1` 可把截图更新到 `test-output/m3/`。预览使用模拟数据，不会读写真实题库。
-- 原生交互脚本 `tests/native-*.cjs` 和 `tests/native-clipboard.ps1` 会操作桌面环境，应在隔离的测试题库中运行。
+- 11 项排程测试和 6 项 Rust 测试覆盖评分、排序、去重、进度恢复、收件箱、手写合成、删除清理和锁释放后的同窗口重试。
+- 浏览器测试使用 Edge 和 Playwright。`tests/material-ui.cjs` 在 18 种尺寸下执行 293 次界面检查，覆盖导航、深浅色、动效、长文件名、遮挡、对比、大图、撤销、触控目标和外部请求。`tests/lifecycle.cjs` 用私有内存题库模拟原生事件，验证重试、未保存遮挡、取消和确认关窗、保存失败、跨年和唤醒刷新。设置环境变量 `CAPTURE_M3=1` 可把截图更新到 `test-output/m3/`。预览使用模拟数据，不会读写真实题库。
+- 字体检查确认界面、Rust 源码和随安装包生成的文字都有 ChordWeave 字形；测试题图也使用同一字体。安装器隔离测试通过后会写入 `test-output/windows-installer.json`。
+- `tests/native-*.cjs` 和 `tests/native-clipboard.ps1` 是桌面交互脚本。它们通过 `tests/native-context.cjs` 只连接根目录位于 `test-output/native-profile` 的测试窗口，否则拒绝运行。不要把测试指向真实学习资料。
+- 下一轮的功能与发布工作见 [ROADMAP.md](ROADMAP.md)。
