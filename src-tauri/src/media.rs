@@ -59,6 +59,19 @@ fn prepare(img:DynamicImage,original:Option<(Vec<u8>,&'static str)>)->Result<Pic
     if bytes.len() as u64>MAX_BYTES {return Err("转换后的图片超过 64 MB，请先裁剪。".into());}
     Ok(Picture{bytes,ext,thumb,hash,width,height})
 }
+pub fn validate_process(file: &Path, width: u32, height: u32) -> Result<(), String> {
+    const BAD: &str = "服务器过程图与题目不符，已停止同步。";
+    let mut reader = ImageReader::open(file).map_err(|_| BAD)?.with_guessed_format().map_err(|_| BAD)?;
+    if reader.format() != Some(ImageFormat::Png) { return Err(BAD.into()); }
+    let mut limits = image::Limits::default();
+    limits.max_alloc = Some(320 * 1024 * 1024);
+    reader.limits(limits);
+    let decoder = reader.into_decoder().map_err(|_| BAD)?;
+    if decoder.dimensions() != (width, height) { return Err(BAD.into()); }
+    DynamicImage::from_decoder(decoder).map_err(|_| BAD)?;
+    Ok(())
+}
+
 pub fn read(path:&Path)->Result<Picture,String>{
     let file=fs::File::open(path).map_err(|e|e.to_string())?;
     let mut data=vec![];

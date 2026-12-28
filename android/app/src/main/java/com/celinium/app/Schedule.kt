@@ -61,7 +61,8 @@ data class Stroke(val tool: Tool, val width: Float, val points: List<Dot>) {
 
 data class StudyCard(
     val key: String, val hash: String, val width: Int, val height: Int, val progress: Progress,
-    val masks: List<Mask> = emptyList(), val ink: String? = null, val revision: Long = 0
+    val masks: List<Mask> = emptyList(), val ink: String? = null, val revision: Long = 0,
+    val subject: String = ""
 ) {
     val ratio get() = width.toFloat() / height
     val label get() = key.replace(stamp, "").substringBeforeLast('.')

@@ -6,10 +6,15 @@ import android.net.Uri
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
 import java.time.LocalDate
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -22,10 +27,11 @@ enum class Page(val title: String, val icon: String) {
 internal enum class MediaView(val label: String, val icon: String) {
     QUESTION("题目","photo"), PROCESS("我的过程","pen"), COMPARE("并排对比","compare")
 }
-internal enum class Sheet { INBOX, FOLDER, LICENSE }
+internal enum class Sheet { INBOX, FOLDER, LICENSE, SYNC }
 internal data class Preview(val card: StudyCard, val process: Boolean = false)
 internal class Question(val title: String, val body: String, val accept: String, val action: () -> Unit)
 internal class Notice(val message: String, val undo: (() -> Unit)? = null)
+internal data class SyncConflict(val messages: List<String>, val token: String, val connection: SyncConnection)
 private data class Undo(val key: String, val progress: Progress, val round: Round)
 
 internal class Editor(val card: StudyCard, val masking: Boolean, val revealed: Boolean, draft: Draft? = null) {
@@ -39,8 +45,16 @@ internal class Editor(val card: StudyCard, val masking: Boolean, val revealed: B
 }
 
 /** Writes take turns on IO. UI changes are published only after the corresponding write succeeds. */
-internal class StudyModel @JvmOverloads constructor(application: Application, val store: Library = Library(application)) : AndroidViewModel(application) {
+internal class StudyModel @JvmOverloads constructor(
+    application: Application,
+    val store: Library = Library(application),
+    syncNamespace: String = "celinium.sync"
+) : AndroidViewModel(application) {
     private val mutex = Mutex()
+    private val syncCredentials = SyncCredentials(application,"$syncNamespace.auth")
+    private val syncPreferences = application.getSharedPreferences("$syncNamespace.prefs",0)
+    private var syncNextAt = 0L
+    private var syncFailures = 0
     private var draftJob: Job? = null
     private var pending = emptyList<Uri>()
     private var pendingArchive: Pair<Uri, Boolean>? = null
@@ -68,6 +82,12 @@ internal class StudyModel @JvmOverloads constructor(application: Application, va
     var folder by mutableStateOf<String?>(null)
     var notice by mutableStateOf<Notice?>(null)
     var draftToRestore by mutableStateOf<Draft?>(null); private set
+    var syncConnection by mutableStateOf<SyncConnection?>(null); private set
+    var syncAuto by mutableStateOf(syncPreferences.getBoolean("auto",false)); private set
+    var syncing by mutableStateOf(false); private set
+    var syncError by mutableStateOf<String?>(null); private set
+    var syncLastAt by mutableStateOf(syncPreferences.getLong("lastAt",0L)); private set
+    var syncConflict by mutableStateOf<SyncConflict?>(null); private set
     val round get() = data.round
     val current get() = data.cards[round?.current]
     val stats by derivedStateOf { Statistics(data.cards,today) }
@@ -79,6 +99,10 @@ internal class StudyModel @JvmOverloads constructor(application: Application, va
     init { open() }
     fun notify(text: String, undo: (() -> Unit)? = null) { notice = Notice(text, undo) }
     private fun publish() {
+        if (syncAuto && syncConnection != null && !syncing && syncConflict == null && syncFailures == 0 &&
+            data.cards != store.snapshot.cards) {
+            syncNextAt = minOf(syncNextAt, System.currentTimeMillis() + 3500)
+        }
         data = store.snapshot
         prefs = store.settings
     }
@@ -108,8 +132,13 @@ internal class StudyModel @JvmOverloads constructor(application: Application, va
                 store.open()
                 illustrations to runCatching { store.drafts.load() }.getOrNull()
             }
+            val saved = withContext(Dispatchers.IO) { runCatching { syncCredentials.load() } }
             artwork = art
             publish(); ready = true
+            syncConnection = saved.getOrNull()
+            if (saved.isFailure) syncError = "无法读取保存的凭据，请重新连接。"
+            if (syncConnection == null) syncAuto = false
+            syncNextAt = if (syncConnection != null && syncAuto) System.currentTimeMillis()+4000 else Long.MAX_VALUE
             page = if (data.cards.isEmpty()) Page.HOME else Page.REVIEW
             if (draft != null && data.cards[draft.key]?.hash == draft.hash) draftToRestore = draft
             if (pending.isNotEmpty()) { val incoming = pending; pending = emptyList(); importUris(incoming) }
@@ -213,7 +242,9 @@ internal class StudyModel @JvmOverloads constructor(application: Application, va
         }
     }
     fun tick(day: LocalDate = LocalDate.now()) {
-        if (!ready || busy || importing || scanning) return
+        if (!ready) return
+        autoSyncTick()
+        if (busy || importing || scanning) return
         if (day != today) {
             task {
                 if (current == null && editor == null) {
@@ -232,6 +263,137 @@ internal class StudyModel @JvmOverloads constructor(application: Application, va
     }
     fun configure(change: (Preferences) -> Preferences) {
         task(false) { withContext(Dispatchers.IO) { store.configure(change(store.settings)) } }
+    }
+
+    private fun syncSummary(report: JSONObject): String {
+        val up=report.optInt("uploaded"); val down=report.optInt("downloaded"); val removed=report.optInt("removed")
+        val parts=mutableListOf<String>()
+        if(up>0) parts.add("上传 "+up+" 项"); if(down>0) parts.add("接收 "+down+" 项"); if(removed>0) parts.add("移除 "+removed+" 项")
+        if(parts.isEmpty()) return if(report.optBoolean("created")) "已创建同步题库，双端一致。" else "已是最新，没有需要传输的修改。"
+        return "同步完成：" + parts.joinToString("，") + "。"
+    }
+    private val syncWouldInterrupt get() = busy || importing || editor != null || draftToRestore != null ||
+        preview != null || zoom != null || confirm != null
+
+    private fun autoSyncTick() {
+        val conn = syncConnection ?: return
+        if (!syncAuto || syncing || syncWouldInterrupt || scanning || mutex.isLocked || syncConflict != null) return
+        if (System.currentTimeMillis() >= syncNextAt) launchSync(conn, automatic = true)
+    }
+    fun connectSync(connection: SyncConnection) {
+        if (syncing || syncWouldInterrupt) { notify("请先完成当前操作，再连接同步。") ; return }
+        val saved = syncConnection
+        val pinned = saved?.takeIf { it.address == connection.address }?.library.orEmpty()
+        launchSync(connection.copy(library = pinned))
+    }
+    fun runSync() {
+        val conn = syncConnection ?: return
+        if (syncWouldInterrupt) { notify("请先完成当前操作，再同步。") ; return }
+        launchSync(conn)
+    }
+    fun resolveSync(keepLocal: Boolean) {
+        val pending = syncConflict ?: return
+        if (syncing || syncWouldInterrupt) return
+        launchSync(pending.connection, if (keepLocal) "local" else "remote", pending.token)
+    }
+    fun dismissSyncConflict() {
+        syncConflict = null
+        syncError = null
+        setAutoSync(false)
+        notify("已暂缓处理，自动同步已关闭。可稍后手动同步。")
+    }
+    fun setAutoSync(enabled: Boolean) {
+        if (enabled && syncConnection == null) { notify("请先连接同步服务器。") ; return }
+        syncAuto = enabled
+        syncPreferences.edit().putBoolean("auto",enabled).apply()
+        syncFailures = 0
+        syncNextAt = if (enabled) System.currentTimeMillis() + 2500 else Long.MAX_VALUE
+    }
+    fun disconnectSync() {
+        if (syncing) { notify("正在同步，请稍等。") ; return }
+        setAutoSync(false)
+        task {
+            withContext(Dispatchers.IO) { syncCredentials.clear() }
+            syncConflict = null
+            syncError = null
+            syncLastAt = 0L
+            syncPreferences.edit().remove("lastAt").apply()
+            syncConnection = null
+            notify("已断开同步，本机题库仍然保留。")
+        }
+    }
+    private fun launchSync(conn: SyncConnection, resolution: String = "", token: String = "", automatic: Boolean = false) {
+        if (!ready || syncing) return
+        syncing = true
+        syncError = null
+        viewModelScope.launch {
+            val temp = File(getApplication<Application>().cacheDir,"sync-" + UUID.randomUUID())
+            try {
+                val options = JSONObject().put("resolution",resolution).put("token",token).put("library",conn.library)
+                val plan = withContext(Dispatchers.IO) {
+                    check(temp.mkdirs()) { "无法准备同步临时目录，请检查剩余空间。" }
+                    val raw = SyncNative.nativePrepare(store.root.absolutePath,temp.absolutePath,conn.coreJson().toString(),options.toString())
+                    val envelope = JSONObject(raw)
+                    check(envelope.optBoolean("ok")) { envelope.optString("error","同步没有完成。") }
+                    envelope.getJSONObject("data")
+                }
+                val report = plan.getJSONObject("report")
+                val conflicts = report.getJSONArray("conflicts")
+                val updated = conn.copy(library = report.getString("library"))
+                if (conflicts.length() > 0) {
+                    val messages = List(conflicts.length()) { conflicts.getString(it) }
+                    syncConflict = SyncConflict(messages,report.getString("token"),updated)
+                    syncNextAt = Long.MAX_VALUE
+                    notify("同步发现 " + messages.size + " 个冲突，请在同步设置中选择保留哪份。")
+                    return@launch
+                }
+                val changed = report.optInt("downloaded") > 0 || report.optInt("removed") > 0
+                mutex.withLock {
+                    if (syncWouldInterrupt) {
+                        syncNextAt = System.currentTimeMillis()+2500
+                        if (!automatic) notify("当前操作结束后，请再同步一次。")
+                        return@launch
+                    }
+                    // Lock only the local commit, never an entire network transaction.
+                    val saveConnection = updated != syncConnection
+                    busy = changed
+                    try {
+                        val alert = withContext(Dispatchers.IO) {
+                            store.applySync(plan,temp)
+                            if (saveConnection) syncCredentials.save(updated)
+                            store.alerts()
+                        }
+                        syncConnection = updated
+                        syncConflict = null
+                        if (changed) {
+                            resetView()
+                            if (page == Page.HOME && data.cards.isEmpty() && store.snapshot.cards.isNotEmpty()) page = Page.REVIEW
+                        }
+                        syncLastAt = System.currentTimeMillis()
+                        syncFailures = 0
+                        syncNextAt = syncLastAt + 30000
+                        syncPreferences.edit().putLong("lastAt",syncLastAt).apply()
+                        if (!automatic || changed || alert.isNotEmpty()) {
+                            notify(syncSummary(report) + if (alert.isNotEmpty()) " $alert" else "")
+                        }
+                    } finally {
+                        publish()
+                        if (changed) busy = false
+                    }
+                }
+            } catch (e: CancellationException) { throw e }
+            catch (e: Throwable) {
+                val reason = e.message?.take(220) ?: e.description()
+                syncError = reason
+                syncFailures++
+                val wait = if (reason.contains("同步期间题库有变化")) 2500L else minOf(300_000L,5000L shl minOf(syncFailures-1,6))
+                syncNextAt = System.currentTimeMillis()+wait
+                if (!automatic || syncFailures == 1) notify((if (automatic) "自动同步暂时失败。" else "同步没有完成。") + reason)
+            } finally {
+                syncing = false
+                withContext(NonCancellable + Dispatchers.IO) { runCatching { temp.deleteRecursively() } }
+            }
+        }
     }
     /** Serialize local file transfers with edits, inbox polling and grading. */
     fun transfer(operation: (Library) -> String) {

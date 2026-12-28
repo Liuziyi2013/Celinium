@@ -15,6 +15,12 @@ import java.util.Locale
         item { WristButton("界面缩放","zoom",bg=palette.tonal,fg=palette.onTonal,subtitle=display.percent.toString()+"%") { open(WristPanel.SCALE) } }
         item { WristButton("屏幕形状","grid",subtitle=display.dial.title) { open(WristPanel.SHAPE) } }
         item { WristButton("每轮题量","cards",subtitle=m.prefs.limit.toString()+" 张") { open(WristPanel.LIMIT) } }
+        item { WristButton("多平台同步","refresh",subtitle=when {
+            m.syncing -> "正在同步"
+            m.syncConflict!=null -> "待处理冲突"
+            m.syncConnection!=null -> "已连接"
+            else -> "未连接"
+        }) { open(WristPanel.SYNC) } }
         item { WristButton(if (dark) "切换浅色" else "切换深色",if (dark) "sun" else "moon") {
             m.configure { it.copy(theme=if (dark) Appearance.LIGHT else Appearance.DARK) }
         } }
@@ -60,6 +66,7 @@ import java.util.Locale
             item { WristButton("电脑传输","cards") { open(WristPanel.TRANSFER) } }
             item { WristNote("支持从相册分享图片。没有文件选择器时可使用电脑传输。") }
         }
+        WristPanel.SYNC -> WristSync(m,back)
         WristPanel.TRANSFER -> {
             val dir = remember { context.getExternalFilesDir(null)?.let { File(it,"Transfer").apply { mkdirs() } } }
             WristList("电脑传输",back) {

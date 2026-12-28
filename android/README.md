@@ -2,7 +2,7 @@
 
 ## 安装与更新
 
-按设备选择 [手机与平板](../dist/Celinium_0.2.0_Android.apk)、[普通安卓手表](../dist/Celinium_0.2.0_AndroidWatch.apk) 或 [Wear OS](../dist/Celinium_0.2.0_WearOS.apk)。需要 Android 8.0 及以上。手机在紧凑布局使用底部导航。两种手表均可独立使用，在「设置」中可选择圆形或方形布局、调整界面缩放（75%–150%）。安装包和同名的 `.apk.sha256` 校验文件由本地构建生成，不随 Git 仓库分发。
+按设备选择 [手机与平板](../dist/Celinium_0.3.0_Android.apk)、[普通安卓手表](../dist/Celinium_0.3.0_AndroidWatch.apk) 或 [Wear OS](../dist/Celinium_0.3.0_WearOS.apk)。需要 Android 8.0 及以上。手机在紧凑布局使用底部导航。两种手表均可独立使用，在「设置」中可选择圆形或方形布局、调整界面缩放（75%–150%）。安装包和同名的 `.apk.sha256` 校验文件由本地构建生成，不随 Git 仓库分发。
 
 更新时直接安装使用同一密钥签名的新版，保留本机题库。**卸载或清除应用数据会删除题库，请先导出备份。**
 
@@ -24,7 +24,15 @@
 
 手表缺少文件选择器时可用「设置 → 导入与备份 → 电脑传输」。在装有 Android Platform Tools 的电脑上运行 `./android/tools/watch-transfer.ps1 -Flavor wear -Serial 设备序列号 -Send 备份.zip`，然后在表上点「接收题库」。反向传输时先点「备份到手表」，再把命令中的 `-Send 备份.zip` 换成 `-Receive 输出目录`。普通安卓手表用 `-Flavor watch`。
 
+## 多平台同步
+
+手机、普通安卓手表和 Wear OS 都可在「设置 → 多平台同步」连接自己的 WebDAV 或 SMB 文件服务器，与 Windows 和其他设备双向同步题图、过程图、遮挡及复习进度。同步默认关闭。具体地址格式、冲突选择、自动重试和版本保护见 [同步说明](../docs/SYNC.md)。
+
+密码由 Android Keystore 中的 AES-GCM 密钥加密后保存在应用私有存储，不写入服务器配置或导出的 ZIP。自动同步只在应用打开时定时运行。卸载或清除应用数据会移除本机凭据和学习进度，请先导出题库备份。换机后重新填写服务器连接。
+
 ## 构建与测试
+
+同步引擎与 Windows 共用 Rust 源码。开发版构建前需要安装 NDK r29，并通过本机 Rust 工具链添加四个安卓目标（aarch64-linux-android、armv7-linux-androideabi、x86_64-linux-android、i686-linux-android）。Gradle 在构建时自动运行 `android/tools/build-sync.py`，将 `.tools/sync-prebuild` 中的四个 ABI 打进 APK。需要 Python 3，所有 ABI 均采用 16 KB 页对齐。完整验证见 [同步说明](../docs/SYNC.md)。
 
 工程使用 Kotlin、Jetpack Compose 和 Material 3。需要 JDK 17 或兼容的 Android Studio JBR、Android SDK Platform 36、Build Tools 35.0.0 和 Platform Tools。保留完整仓库，构建时会从上级目录复制字体、许可和图标。修改桌面插画或图标后，在仓库根目录运行 `node android/tools/art.cjs` 更新两份安卓资源。
 
@@ -39,7 +47,7 @@ $env:GRADLE_USER_HOME = "$root/.tools/android-gradle"
 $env:TEMP = $env:TMP = "$root/.tools/android-tmp"
 New-Item -ItemType Directory -Force -Path $env:TEMP, "$root/.tools/android-home" | Out-Null
 $env:JAVA_TOOL_OPTIONS = "-Djava.io.tmpdir=`"$env:TEMP`" -Duser.home=`"$root/.tools/android-home`""
-./android/gradlew.bat -p android testDebugUnitTest assembleDebug assembleDebugAndroidTest lintDebug assembleRelease
+./android/gradlew.bat -p android testPhoneDebugUnitTest testWatchDebugUnitTest testWearDebugUnitTest assembleDebug assemblePhoneDebugAndroidTest assembleWatchDebugAndroidTest assembleWearDebugAndroidTest lintPhoneRelease lintWatchRelease lintWearRelease assembleRelease
 python -X utf8 tests/inspect_font.py
 ```
 
@@ -52,6 +60,8 @@ $env:ANDROID_SERIAL = 'emulator-5576'
 & $adb install -r android/app/build/outputs/apk/androidTest/phone/debug/app-phone-debug-androidTest.apk
 & $adb shell am instrument -w com.celinium.app.debug.test/androidx.test.runner.AndroidJUnitRunner
 ```
+
+带服务器的同步测试需按[联调说明](../tests/sync-server/README.md)启动本地服务并指定独立的 `syncFixture`。没有指定时会跳过联网用例。
 
 ## 正式版签名
 

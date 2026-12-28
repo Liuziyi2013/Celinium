@@ -16,7 +16,8 @@
   const state = {
     page:'review', cards:{}, limit:20, root:'', round:null, revealed:false, view:'question',
     busy:false, importing:false, libraryQuery:'', writing:null, writer:null, preview:null,
-    mask:null, confirmAction:null, saving:false, settingBusy:false, snack:null, booted:false
+    mask:null, confirmAction:null, saving:false, settingBusy:false, snack:null, booted:false,
+    sync:{connection:null,draft:{address:'',username:'',password:'',allowPlain:false},editing:false,auto:false,busy:false,error:null,pending:null,lastAt:0,nextAt:0,failures:0}
   };
   let snackTimer = 0, scanBusy = false;
   let displayedDay = Review.date();
@@ -73,6 +74,8 @@
       return;
     }
     $page.innerHTML = Views[state.page](state);
+    const password = document.getElementById('sync-password');
+    if (password) password.value = state.sync.draft.password;
     bindSwipe();
     fitMedia();
   }
@@ -201,6 +204,7 @@
     const empty = !Object.keys(state.cards).length;
     await loadCards(false);
     if (state.page==='home' && empty && state.round) state.page = 'review';
+    syncSoon();
     if (state.writing) { renderChrome(); return; }
     if (state.page === 'library' && document.activeElement && document.activeElement.id === 'library-search') {
       const host = document.getElementById('library-grid-host');
@@ -262,7 +266,7 @@
     } catch (error) { state.importing = false; renderChrome(); showSnack(errorText(error)); }
   }
   async function pollInbox() {
-    if (!StorageBridge.native || !state.booted || scanBusy || state.importing) return;
+    if (!StorageBridge.native || !state.booted || scanBusy || state.busy || state.importing) return;
     scanBusy = true;
     try {
       const output = await StorageBridge.scan();
@@ -279,6 +283,116 @@
     catch (error) { showSnack(errorText(error)); }
   }
 
+  const SYNC_AUTO_KEY='celinium.sync.auto', SYNC_LAST_KEY='celinium.sync.lastAt';
+  let syncLoaded=false;
+  const syncFields=connection=>({address:connection.address||'',username:connection.username||'',password:'',allowPlain:!!connection.allowPlain});
+  function syncSoon(delay=3500) {
+    const s=state.sync;
+    if(!StorageBridge.native || !s.auto || !s.connection || s.busy || s.pending || s.failures) return;
+    const target=Date.now()+delay;
+    s.nextAt=Math.min(s.nextAt||target,target);
+  }
+  function syncSummary(report) {
+    const parts=[];
+    if(report.uploaded) parts.push('上传 '+report.uploaded+' 项');
+    if(report.downloaded) parts.push('接收 '+report.downloaded+' 项');
+    if(report.removed) parts.push('移除 '+report.removed+' 项');
+    if(!parts.length) return report.created?'已创建同步题库，各端一致。':'已是最新，没有需要传输的修改。';
+    return '同步完成：'+parts.join('，')+'。';
+  }
+  async function initSync() {
+    if(!StorageBridge.native || syncLoaded) return;
+    syncLoaded=true;
+    const s=state.sync;
+    s.auto=localStorage.getItem(SYNC_AUTO_KEY)==='1';
+    s.lastAt=Number(localStorage.getItem(SYNC_LAST_KEY))||0;
+    try {
+      const saved=await StorageBridge.syncLoad();
+      if(saved){ s.connection=saved; s.draft=syncFields(saved); }
+      else s.auto=false;
+    } catch(error) { s.error=errorText(error); s.auto=false; }
+    s.nextAt=s.connection&&s.auto?Date.now()+4500:0;
+    if(s.connection) syncSoon(4500);
+  }
+  async function refreshAfterSync() {
+    const old=state.round;
+    await loadCards(false);
+    state.round=Review.afterSync(old,state.cards,state.limit);
+    if(state.page==='home' && Object.keys(state.cards).length) state.page='review';
+    state.lastUndo=null;
+    state.revealed=false;
+    state.view='question';
+    StorageBridge.bumpRevision();
+  }
+  function syncingWouldInterrupt() {
+    return state.busy || state.importing || state.settingBusy || state.saving || state.writing || state.mask ||
+      $confirm.open || $dialog.open || $viewer.open;
+  }
+  async function runSync(connection, resolution='', token='', automatic=false) {
+    const s=state.sync;
+    if(!StorageBridge.native || s.busy) return;
+    if(syncingWouldInterrupt()) {
+      if(!automatic) showSnack('请先完成当前操作，再同步。');
+      return;
+    }
+    const wire={address:connection.address,username:connection.username||'',password:connection.password??null,allowPlain:!!connection.allowPlain};
+    s.busy=true; s.error=null;
+    if(state.page==='settings') renderAll(false);
+    let applying=false,refresh=false;
+    try {
+      const {report,ticket}=await StorageBridge.syncNow(wire,{library:connection.library||'',resolution,token});
+      if(report.conflicts.length){
+        s.pending={connection:{...wire,library:report.library},token:report.token,messages:report.conflicts};
+        s.failures=0;
+        showSnack('同步发现 '+report.conflicts.length+' 个冲突，请选择保留哪份。',{actionLabel:'处理',onAction:()=>navigate('settings'),duration:11000});
+        return;
+      }
+      if(syncingWouldInterrupt()) {
+        await StorageBridge.syncFinish(ticket,false);
+        s.nextAt=Date.now()+2500;
+        if(!automatic) showSnack('当前操作结束后，请再同步一次。');
+        return;
+      }
+      // Do not interrupt an edit that began during network I/O. Lock only for
+      // the local commit and refresh, and leave a quiet poll out of the UI.
+      applying=state.busy=true;
+      const saveError=await StorageBridge.syncFinish(ticket,true);
+      s.pending=null; s.error=saveError;
+      const hasPassword=wire.password===null?!!s.connection?.hasPassword:!!wire.password;
+      s.connection=saveError?null:{address:wire.address,username:wire.username,allowPlain:wire.allowPlain,library:report.library,hasPassword};
+      s.editing=false;
+      s.draft=syncFields(wire);
+      if(saveError) s.auto=false;
+      s.lastAt=Date.now(); s.nextAt=s.lastAt+30000; s.failures=0;
+      localStorage.setItem(SYNC_LAST_KEY,String(s.lastAt)); localStorage.setItem(SYNC_AUTO_KEY,s.auto?'1':'0');
+      if(report.downloaded || report.removed) {
+        await refreshAfterSync();
+        refresh=true;
+      }
+      if(saveError) showSnack('已同步，但连接设置未能保存。'+saveError,{duration:6500});
+      else if(!automatic || refresh) showSnack(syncSummary(report),{duration:4700});
+    } catch(error) {
+      s.error=errorText(error); s.failures++;
+      const wait=/同步期间题库有变化/.test(s.error)?2500:Math.min(300000,5000*2**Math.min(s.failures-1,6));
+      s.nextAt=Date.now()+wait;
+      if(!automatic || s.failures===1) showSnack((automatic?'自动同步暂时失败，将稍后重试。':'同步没有完成。')+s.error,{duration:6500});
+    } finally {
+      if(applying) state.busy=false;
+      s.busy=false;
+      if(refresh || state.page==='settings') renderAll(false);
+    }
+  }
+  function autoSyncTick() {
+    const s=state.sync;
+    if(!StorageBridge.native || !s.auto || !s.connection || s.busy || s.pending || s.editing || !state.booted) return;
+    if(syncingWouldInterrupt() || Date.now() < s.nextAt) return;
+    runSync(s.connection,'','',true);
+  }
+  function readSyncDraft() {
+    const value=id=>document.getElementById(id)?.value ?? '';
+    state.sync.draft={address:value('sync-address').trim(),username:value('sync-username'),password:value('sync-password'),allowPlain:!!document.getElementById('sync-allow-plain')?.checked};
+    return state.sync.draft;
+  }
   function startRound(resetScroll = true) {
     const today = Review.date();
     const next = Review.start(state.cards, state.limit, today);
@@ -318,6 +432,7 @@
       state.revealed = false;
       state.view = 'question';
       state.busy = false;
+      syncSoon();
       state.lastUndo = before;
       renderAll(false);
       const name = grade === 'again' ? (state.round.queue.includes(key)?'忘了，已放回队尾':'已记下，下轮再练') : grade === 'good' ? '还行，已安排下次复习' : '熟了，已安排下次复习';
@@ -342,6 +457,7 @@
       state.page = 'review';
       state.writing = null;
       state.busy = false;
+      syncSoon();
       renderAll(true);
       showSnack('已撤销评分，回到这道题。', {duration:3000});
     } catch (error) { state.lastUndo = undo; state.busy = false; showSnack('撤销失败：' + errorText(error)); }
@@ -408,6 +524,7 @@
       disposeWriter();
       state.writing = null;
       state.saving = false;
+      syncSoon();
       $page.inert = false;
       state.revealed = true;
       state.view = 'process';
@@ -562,6 +679,7 @@
       closeDialog();
       state.revealed = false;
       state.view = 'question';
+      syncSoon();
       renderAll(true);
       showSnack(masks.length ? '已保存 ' + masks.length + ' 块局部遮挡，下次出题会遮在这里。' : '已恢复整张模糊。');
     } catch (error) {
@@ -621,6 +739,10 @@
     const go = () => {
       if (state.writing) { disposeWriter(); state.writing = null; state.saving = false; }
       if (state.snack && !state.snack.onAction) hideSnack();
+      if (state.page==='settings' && page!=='settings' && !state.sync.busy) {
+        state.sync.editing=false;
+        state.sync.draft=syncFields(state.sync.connection||{});
+      }
       state.page = page;
       renderAll(true);
       if (search) {
@@ -689,6 +811,49 @@
       case 'delete': await deleteCard(element.dataset.name); break;
       case 'clear-search': state.libraryQuery = ''; renderPage(); { const input = document.getElementById('library-search'); if (input) input.focus(); } break;
       case 'limit-step': await changeLimit(state.limit + Number(element.dataset.delta), true); break;
+      case 'sync-connect': {
+        const draft=readSyncDraft();
+        if(!draft.address){ showSnack('请填写服务器地址和目录。'); document.getElementById('sync-address')?.focus(); break; }
+        if(state.sync.busy) break;
+        const saved=state.sync.connection;
+        const sameServer=saved && saved.address===draft.address;
+        const reuse=sameServer && saved.username===draft.username && saved.allowPlain===draft.allowPlain && saved.hasPassword && !draft.password;
+        await runSync({...draft,password:reuse?null:draft.password,library:sameServer?saved.library:''});
+        break;
+      }
+      case 'sync-now': if(state.sync.connection) await runSync(state.sync.connection,'','',false); break;
+      case 'sync-auto': {
+        if(state.sync.busy || !state.sync.connection) break;
+        state.sync.auto=!state.sync.auto; state.sync.failures=0; localStorage.setItem(SYNC_AUTO_KEY,state.sync.auto?'1':'0');
+        if(state.sync.auto){ state.sync.nextAt=Date.now()+1500; state.sync.error=null; }
+        renderAll(false); showSnack(state.sync.auto?'已开启自动同步。':'已关闭自动同步，仍可手动同步。',{duration:3000});
+        break;
+      }
+      case 'sync-edit': state.sync.editing=true; state.sync.error=null; state.sync.draft=syncFields(state.sync.connection||{}); renderAll(false); break;
+      case 'sync-cancel-edit': state.sync.editing=false; state.sync.error=null; state.sync.draft=syncFields(state.sync.connection||{}); renderAll(false); break;
+      case 'sync-disconnect': {
+        if(state.sync.busy) break;
+        askConfirm('断开同步？','服务器上的题库和这台电脑的题库都会保留，仅移除本机保存的连接。','断开',false,async()=>{
+          try {
+            await StorageBridge.syncClear();
+            state.sync.connection=null; state.sync.pending=null; state.sync.auto=false; state.sync.editing=false; state.sync.error=null; state.sync.lastAt=0; state.sync.nextAt=0;
+            state.sync.draft={address:'',username:'',password:'',allowPlain:false};
+            localStorage.removeItem(SYNC_AUTO_KEY); localStorage.removeItem(SYNC_LAST_KEY);
+            renderAll(false); showSnack('已断开同步，本机题库仍然保留。');
+          } catch(error){ showSnack('无法断开同步：'+errorText(error)); }
+        });
+        break;
+      }
+      case 'sync-local': case 'sync-remote': {
+        const pending=state.sync.pending;
+        if(pending && !state.sync.busy) await runSync(pending.connection,action==='sync-local'?'local':'remote',pending.token,false);
+        break;
+      }
+      case 'sync-dismiss': {
+        state.sync.pending=null; state.sync.auto=false; state.sync.error=null;
+        localStorage.setItem(SYNC_AUTO_KEY,'0'); renderAll(false);
+        showSnack('已暂缓处理，自动同步已关闭。可稍后手动同步。'); break;
+      }
       default: break;
     }
   }
@@ -779,10 +944,13 @@
         const output = document.getElementById('limit-value');
         if (output) output.textContent = event.target.value;
         event.target.parentElement.style.setProperty('--fraction',(event.target.value-1)/199);
+      } else if (event.target.id === 'sync-address' || event.target.id === 'sync-username' || event.target.id === 'sync-password') {
+        state.sync.draft[event.target.id.slice(5)]=event.target.value;
       }
     });
     $page.addEventListener('change', event => {
       if (event.target.id === 'limit-range') changeLimit(event.target.value, true);
+      else if (event.target.id === 'sync-allow-plain') state.sync.draft.allowPlain=event.target.checked;
     });
     document.addEventListener('keydown', event => {
       const editing = !!(event.target.closest && event.target.closest('input,textarea,select,[contenteditable="true"]'));
@@ -810,7 +978,13 @@
         if (state.booted) navigate('library',true);
         return;
       }
-      if (editing) { if (event.key === 'Escape') event.target.blur(); return; }
+      if (editing) {
+        if (event.key === 'Escape') event.target.blur();
+        if (event.key === 'Enter' && !event.isComposing && event.target.closest('#sync-form')) {
+          event.preventDefault(); document.querySelector('[data-action="sync-connect"]')?.click();
+        }
+        return;
+      }
       const drawing = $dialog.open ? state.mask?.writer : state.writer;
       if (modifier && event.key.toLowerCase() === 'z' && drawing) {
         event.preventDefault(); drawing.undo(); return;
@@ -865,6 +1039,8 @@
     setInterval(refreshDay, 30000);
     if (StorageBridge.native) setInterval(pollInbox, 2000);
     await retryLoad();
+    await initSync();
+    if(StorageBridge.native) setInterval(autoSyncTick, 2000);
   }
   window.Celinium = {state, startRound, revealCard, gradeCard, undoGrade, navigate, openCardPreview, openMaskEditor};
   boot();

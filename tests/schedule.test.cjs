@@ -52,3 +52,15 @@ test('statistics distinguish reviewed today from future due cards',()=>{
   const s=Review.stats(cards,'2026-12-27');assert.equal(s.total,5);assert.equal(s.due,1);assert.equal(s.studied,2);assert.equal(s.upcoming.length,7);assert.deepEqual(s.upcoming.slice(0,2).map(x=>x.count),[3,0]);assert.equal(s.upcoming.at(-1).day,'2027-01-03');assert.deepEqual(s.hardest,['b','a','c']);
 });
 test('invalid grades are rejected',()=>assert.throws(()=>Review.rate(card(),'perfect')));
+test('sync removes remotely graded and deleted cards from the active queue',()=>{
+  const today='2026-12-27';
+  const cards={a:card(),b:card(),c:card(),d:card(),e:card()};
+  const before={...Review.start(cards,5,today),queue:['a','b','c','d'],index:2,repeats:{a:2,c:1},done:['e']};
+  cards.a=Review.rate(cards.a,'easy',today);
+  delete cards.b;
+  const result=Review.afterSync(before,cards,5,today);
+  assert.deepEqual(result.queue,['c','d']);assert.equal(result.queue[result.index],'c');
+  assert.deepEqual(result.done,['e']);assert.equal(result.total,3);assert.deepEqual(result.repeats,{c:1});
+  assert.equal(Review.afterSync(before,{a:cards.a},5,today),null);
+  assert.deepEqual(Review.afterSync(before,{a:cards.a,z:card()},5,today).queue,['z']);
+});

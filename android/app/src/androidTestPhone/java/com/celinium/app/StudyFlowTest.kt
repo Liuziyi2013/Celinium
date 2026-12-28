@@ -39,7 +39,7 @@ class StudyFlowTest {
         }
         ui.runOnUiThread {
             model = ViewModelProvider(ui.activity, viewModelFactory {
-                initializer { StudyModel(app, Library(app,root)) }
+                initializer { StudyModel(app, Library(app,root),root.name) }
             })[StudyModel::class.java]
         }
         ui.setContent { CompositionLocalProvider(LocalInputs provides inputs) { Celinium(model, false) } }

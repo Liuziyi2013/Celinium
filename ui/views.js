@@ -101,7 +101,7 @@ const Views = (() => {
         <div class="intake-grid">${intake.map(([action,kind,title,desc]) => `<button class="intake-card" data-action="${action}">
           ${Art.cover(kind)}<span class="intake-copy"><strong>${title}</strong><span>${desc}</span></span></button>`).join('')}
         </div>
-        <div class="offline-note">${icon('lock')}题图、手写过程和复习记录只保存在本机</div>
+        <div class="offline-note">${icon('lock')}资料默认保存在本机，可在设置中开启同步</div>
       </section>
     </div>`;
   }
@@ -251,6 +251,57 @@ const Views = (() => {
         <div class="bars" role="img" aria-label="${desc}">${bars}</div>
       </section><section class="panel hardest-panel"><h2>常忘的题</h2><p>按「忘了」的累计次数排序，最多显示 5 张。</p>${hardest}</section></div></div>`;
   }
+  function syncCard(state) {
+    const s=state.sync||{}, c=s.connection, d=s.draft||{address:'',username:'',password:'',allowPlain:false};
+    if(!StorageBridge.native) return `<section class="panel settings-card sync-card"><h2>多平台同步</h2><div class="sync-heading"><span class="sync-badge">Windows · Android</span></div>
+      <p>安装桌面版后，可通过自己的 WebDAV 或 SMB 文件服务器，在电脑、安卓手机和手表之间同步原题、手写过程、遮挡区域和复习进度。</p>
+      <p class="privacy-strip">${icon('lock')}当前是浏览器预览。同步默认关闭，连接后才会访问你填写的服务器。</p></section>`;
+    const status=s.busy?'正在同步':s.pending?'等待选择':s.error?'需要检查':c?'已连接':'未连接';
+    const tone=s.pending?'warn':s.error?'error':c?'ok':'';
+    const formatTime=ts=>ts?new Date(ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'尚未同步';
+    const error=s.error?`<p class="sync-error" role="alert">${icon('info')}<span>${esc(s.error)}</span></p>`:'';
+    let main='';
+    if(s.pending){
+      main=`<div class="sync-conflict" role="group" aria-label="同步冲突">
+        <strong>两台设备改动了同一处，请选择保留哪份</strong>
+        <p>本机题库暂时没有改动。选择后，另一份不会再出现在自动同步结果里。</p>
+        <ul>${s.pending.messages.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>
+        <div class="sync-actions"><button class="btn btn-filled" data-action="sync-local" ${s.busy?'disabled':''}>${icon('check')}保留本机修改</button>
+        <button class="btn btn-tonal" data-action="sync-remote" ${s.busy?'disabled':''}>${icon('refresh')}采用服务器修改</button>
+        <button class="btn btn-text" data-action="sync-dismiss" ${s.busy?'disabled':''}>暂缓处理</button></div></div>`;
+    } else if(c && !s.editing){
+      main=`<div class="sync-connected"><div><span class="sync-label">已连接</span><code>${esc(c.address)}</code>${c.username?`<span class="sync-user">账号 ${esc(c.username)}</span>`:''}</div>
+        <span class="sync-time">${s.busy?'正在与服务器核对题库…':'上次同步 · '+formatTime(s.lastAt)}</span></div>
+        ${error}
+        <div class="sync-actions">
+          <button class="btn btn-filled" data-action="sync-now" ${s.busy?'disabled':''}>${icon('refresh')}${s.busy?'同步中…':'立即同步'}</button>
+          <button class="sync-switch" data-action="sync-auto" role="switch" aria-checked="${!!s.auto}" ${s.busy?'disabled':''}><span>${icon('check')}</span>自动同步</button>
+          <button class="btn btn-outline" data-action="sync-edit" ${s.busy?'disabled':''}>修改连接</button>
+          <button class="btn btn-text danger" data-action="sync-disconnect" ${s.busy?'disabled':''}>断开</button>
+        </div>
+        <p class="sync-note">${icon('lock')}密码经 Windows 系统加密后仅保存在这台电脑。题库保存在服务器的 Celinium 资料夹内，其他设备连接同一位置即可使用。自动同步在应用打开时每 30 秒检查一次，断线后会自动重试。</p>`;
+    } else {
+      main=`<div class="sync-form" id="sync-form" role="group" aria-label="连接文件服务器">
+        <div class="sync-fields">
+          <label class="sync-field sync-wide"><span>服务器地址与目录</span><input id="sync-address" name="address" type="url" inputmode="url" spellcheck="false" placeholder="例如 https://nas.example.com/dav" value="${esc(d.address)}" ${s.busy?'disabled':''} required></label>
+          <label class="sync-field"><span>用户名（可留空）</span><input id="sync-username" name="username" autocomplete="off" spellcheck="false" value="${esc(d.username)}" ${s.busy?'disabled':''}></label>
+          <label class="sync-field"><span>密码或访问令牌</span><input id="sync-password" name="password" type="password" autocomplete="new-password" placeholder="${c?.hasPassword?'同一地址和账号可留空沿用':'密码或访问令牌'}" ${s.busy?'disabled':''}></label>
+        </div>
+        <p class="sync-protocols">WebDAV 支持 HTTPS。SMB 使用 smb://主机/共享名/目录。HTTP 会明文传输，请只在自己信任的局域网使用。</p>
+        <label class="sync-plain"><input id="sync-allow-plain" type="checkbox" ${d.allowPlain?'checked':''} ${s.busy?'disabled':''}><span>我确认在此可信网络中使用未加密的 HTTP</span></label>
+        ${error}
+        <div class="sync-actions">
+          <button class="btn btn-filled" data-action="sync-connect" ${s.busy?'disabled':''}>${icon('refresh')}${s.busy?'正在连接并核对题库…':'连接并同步'}</button>
+          ${c?`<button class="btn btn-text" data-action="sync-cancel-edit" ${s.busy?'disabled':''}>取消</button>`:''}
+        </div>
+        <p class="sync-note">${icon('lock')}首次连接会在所选目录创建 Celinium/config.json。已有题库会先核对配置，再双向同步。损坏或不兼容的配置会保留原样。密码只保存在本机。</p>
+      </div>`;
+    }
+    return `<section class="panel settings-card sync-card" aria-labelledby="sync-title">
+      <div class="sync-heading"><div><h2 id="sync-title">多平台同步</h2><p>电脑、安卓手机和手表共用自己的文件服务器。</p></div><span class="sync-badge ${tone}" role="status">${status}</span></div>
+      ${main}
+    </section>`;
+  }
   function settings(state) {
     const root=state.root||'文档\\Celinium';
     const active=state.round && state.round.done.length<state.round.total;
@@ -272,12 +323,13 @@ const Views = (() => {
           <button class="motion-switch" data-action="motion" role="switch" aria-label="界面动效" aria-checked="${Appearance.playing}" ${Appearance.reduced?'disabled':''}><span>${icon('check')}</span></button>
         </div>
       </section>
+      ${syncCard(state)}
       <section class="panel settings-card storage-card"><h2>本地存储</h2>
         <p>原题、过程图、缩略图和复习记录保存在这里。</p>
         <code class="storage-path">${esc(root)}</code>
         <div class="storage-actions"><button class="btn btn-tonal" data-action="open-folder" data-folder="root">${icon('folder')}打开资料夹</button>
         <button class="btn btn-outline" data-action="open-folder" data-folder="inbox">${icon('inbox')}打开收件箱</button></div>
-        <p class="privacy-strip">${icon('lock')}离线使用，无需登录，题图不会上传。</p>
+        <p class="privacy-strip">${icon('lock')}未连接同步时，所有资料只保存在本机。</p>
       </section>
       <section class="panel settings-card tips-card"><h2>收录方式</h2>
         <ul class="tips-list"><li>${icon('photo')}<div><strong>导入或拖入图片</strong><p>支持 JPG、PNG、WebP、BMP 和 GIF。HEIC 请先转为 JPEG。</p></div></li>

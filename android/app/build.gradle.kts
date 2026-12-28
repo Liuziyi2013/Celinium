@@ -6,6 +6,22 @@ plugins {
 
 // Package the exact same variable font, artwork and license as the Windows build.
 val shared = layout.buildDirectory.dir("generated/celinium")
+val repoRoot = rootProject.projectDir.parentFile
+val nativeSync = repoRoot.resolve(".tools/sync-prebuild")
+val buildSync by tasks.registering(Exec::class) {
+    val script = rootProject.file("tools/build-sync.py")
+    val core = repoRoot.resolve("sync-core")
+    inputs.files(script, core.resolve("Cargo.toml"), core.resolve("Cargo.lock"))
+    inputs.dir(core.resolve("src"))
+    for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
+        outputs.file(nativeSync.resolve("$abi/libcelinium_sync.so"))
+    }
+    workingDir(repoRoot)
+    if (gradle.startParameter.isOffline) environment("CARGO_NET_OFFLINE", "true")
+    val python = providers.environmentVariable("PYTHON").orNull
+        ?: if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3"
+    commandLine(python, script.absolutePath, "--out", nativeSync.absolutePath)
+}
 val sharedResources by tasks.registering(Sync::class) {
     into(shared)
     val repo = rootProject.projectDir.parentFile
@@ -21,8 +37,8 @@ android {
         applicationId = "com.celinium.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         manifestPlaceholders["appLabel"] = "Celinium"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -44,6 +60,7 @@ android {
     sourceSets["main"].apply {
         res.srcDir(shared.map { it.dir("res") })
         assets.srcDir(shared.map { it.dir("assets") })
+        jniLibs.srcDir(nativeSync)
     }
     buildFeatures { compose = true }
     compileOptions {
@@ -58,7 +75,7 @@ android {
     androidResources.noCompress += "ttf"
 }
 
-tasks.named("preBuild") { dependsOn(sharedResources) }
+tasks.named("preBuild") { dependsOn(sharedResources, buildSync) }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 

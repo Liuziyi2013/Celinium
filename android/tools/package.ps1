@@ -23,8 +23,11 @@ $tools = Join-Path $env:ANDROID_HOME 'build-tools/35.0.0'
 $signer = Join-Path $tools 'apksigner.bat'
 $align = Join-Path $tools 'zipalign.exe'
 $info = & (Join-Path $tools 'aapt.exe') dump badging $unsigned
-if ($LASTEXITCODE -or !($info -match "^package: name='$([regex]::Escape($id))'") -or ($info -match 'application-debuggable|android.permission.INTERNET')) {
+if ($LASTEXITCODE -or !($info -match "^package: name='$([regex]::Escape($id))'") -or ($info -match 'application-debuggable')) {
     throw 'Release manifest validation failed.'
+}
+foreach ($permission in 'android.permission.INTERNET','android.permission.ACCESS_NETWORK_STATE') {
+    if (!($info -match "^\s*uses-permission: name='$([regex]::Escape($permission))'")) { throw "Missing optional sync permission: $permission" }
 }
 $watchRequired = [bool]($info -match "^\s*uses-feature: name='android\.hardware\.type\.watch'")
 if ($watchRequired -ne ($Flavor -eq 'wear')) { throw 'Watch feature does not match the target.' }
@@ -63,6 +66,22 @@ if ($LASTEXITCODE) { throw 'APK signature verification failed.' }
 if ($LASTEXITCODE) { throw 'APK alignment verification failed.' }
 $archive = [IO.Compression.ZipFile]::OpenRead($stage)
 try {
+    foreach ($abi in 'arm64-v8a','armeabi-v7a','x86','x86_64') {
+        $entry = $archive.GetEntry("lib/$abi/libcelinium_sync.so")
+        if (!$entry -or $entry.Length -lt 1MB) { throw "Missing or truncated sync library for $abi" }
+        $stream = $entry.Open()
+        try {
+            $magic = 1..4 | ForEach-Object { $stream.ReadByte() }
+            if (($magic -join ',') -ne '127,69,76,70') { throw "Invalid ELF for $abi" }
+        } finally { $stream.Dispose() }
+        $stream = $entry.Open()
+        try { $actual = (Get-FileHash -Algorithm SHA256 -InputStream $stream).Hash }
+        finally { $stream.Dispose() }
+        $library = Join-Path $repoRoot ".tools/sync-prebuild/$abi/libcelinium_sync.so"
+        if ($actual -ne (Get-FileHash -LiteralPath $library).Hash) {
+            throw "Packaged sync library differs from the current build for $abi"
+        }
+    }
     $font = @($archive.Entries | Where-Object { $_.FullName.EndsWith('.ttf') })
     if ($font.Count -ne 1) { throw 'Expected exactly one variable font.' }
     $assets = @{

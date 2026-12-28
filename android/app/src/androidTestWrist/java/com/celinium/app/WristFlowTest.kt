@@ -14,9 +14,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
+import java.net.InetSocketAddress
+import java.net.Socket
 import java.nio.file.Files
 import org.junit.After
 import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -46,7 +49,7 @@ class WristFlowTest {
         Library(context,root).use { it.open(); it.configure(Preferences(motion=false)) }
         ui.runOnUiThread {
             model = ViewModelProvider(ui.activity, viewModelFactory {
-                initializer { StudyModel(context, Library(context,root)) }
+                initializer { StudyModel(context, Library(context,root),root.name) }
             })[StudyModel::class.java]
         }
         ui.setContent {
@@ -126,5 +129,33 @@ class WristFlowTest {
             assertEquals(1,it.snapshot.cards.size)
             assertNotNull(it.snapshot.round?.current)
         }
+    }
+    @Test fun sharesLibraryWithDesktopStorageAndKeepsPasswordEncrypted() {
+        val fixture=androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("syncFixture").orEmpty()
+        assumeTrue("Provide a loopback test fixture",fixture.matches(Regex("[a-z0-9-]{1,64}")))
+        val reachable=runCatching { Socket().use { it.connect(InetSocketAddress("10.0.2.2",18080),700) } }.isSuccess
+        assertTrue("local WebDAV test server is not running",reachable)
+        val credentials=SyncCredentials(folder,root.name+".auth");credentials.clear()
+        try {
+            ui.runOnIdle { model.importUris(emptyList(),sample=true) }
+            waitFor { model.data.cards.size==1 && !model.importing && !model.busy }
+            ui.runOnIdle { model.go(Page.HOME) }
+            tap("设置");tap("多平台同步")
+            val url="http://10.0.2.2:18080/dav/ui-$fixture"
+            fun field(label:String,value:String){
+                list().performScrollToNode(hasContentDescription(label))
+                ui.onNodeWithContentDescription(label).performTextInput(value)
+            }
+            field("服务器地址与目录",url);field("用户名（可留空）","celinium");field("密码或访问令牌","test-password")
+            tap("允许未加密 HTTP");tap("连接并同步")
+            waitFor { (model.syncConnection!=null || model.syncError!=null) && !model.syncing }
+            assertNull(model.syncError);assertEquals(url,model.syncConnection!!.address);assertEquals(32,model.syncConnection!!.library.length)
+            assertTrue(model.syncLastAt>0)
+            val saved=credentials.load();assertNotNull(saved);assertEquals("test-password",saved!!.password)
+            val raw=folder.getSharedPreferences(root.name+".auth",0).all.values.joinToString("|");assertFalse(raw.contains("test-password"))
+            list().performScrollToNode(hasText("已连接 · "+url));ui.onNodeWithText("已连接 · "+url).assertExists()
+            val previous=model.syncLastAt;Thread.sleep(20);tap("立即同步");waitFor { !model.syncing && model.syncLastAt>previous };assertNull(model.syncError)
+            assertEquals(1,model.data.cards.size)
+        } finally { credentials.clear();folder.deleteSharedPreferences(root.name+".prefs") }
     }
 }

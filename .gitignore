@@ -4,6 +4,8 @@
 !/.tools/icon.py
 !/.tools/portable.py
 src-tauri/target/
+sync-core/target/
+tests/sync-server/target/
 src-tauri/gen/
 *.tmp
 *.log
@@ -29,4 +31,7 @@ Desktop.ini
 收件箱/
 state.json
 state.json.bak
+sync.json
+.sync-connection.dpapi
+.sync-work-*/
 /config.json

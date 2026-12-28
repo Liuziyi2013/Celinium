@@ -51,7 +51,7 @@ const StorageBridge = (()=>{
   async function saveInk(name,card,blob){
     if(!blob)throw Error('画布导出失败');
     if(native){
-      const filename=await call('save_ink',await blob.arrayBuffer(),{headers:{'x-card':card.hash}});
+      const filename=await call('save_ink',await blob.arrayBuffer(),{headers:{'x-card':card.hash,'x-card-key':hex(new TextEncoder().encode(name))}});
       revision=Date.now();return filename;
     }
     // Preview bridge mirrors the Rust composition: save a complete process image over the original.
@@ -90,6 +90,9 @@ const StorageBridge = (()=>{
     return new Promise(resolve=>canvas.toBlob(b=>resolve(new File([b],'直角三角形.png',{type:'image/png'}))));
   }
   return {native,load,url,add,remove,saveInk,update,limit,paste,sample,
+    bumpRevision:()=>{if(native)revision=Date.now();},
+    syncLoad:()=>call('sync_connection_load'),syncFinish:(ticket,accept)=>call('sync_finish',{ticket,accept}),
+    syncClear:()=>call('sync_connection_clear'),syncNow:(connection,options)=>call('sync_now',{connection,options}),
     scan:()=>call('scan_inbox'),folder:inbox=>call('open_folder',{inbox}),
     paths:paths=>call('import_files',{paths})};
 })();

@@ -19,10 +19,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 @Composable internal fun StorageSheet(m: StudyModel, sheet: Sheet) {
+    if (sheet == Sheet.SYNC) {
+        SyncSheet(m) { if (!m.syncing && !m.busy) m.back() }
+        return
+    }
     val title = when (sheet) {
         Sheet.INBOX -> "收件箱"
         Sheet.FOLDER -> m.folder ?: "本地资料夹"
         Sheet.LICENSE -> "ChordWeave 字体许可"
+        Sheet.SYNC -> "多平台同步"
     }
     val close = { if (!m.busy) m.back() }
     SheetSurface(title, if (sheet == Sheet.LICENSE) 720 else 560, close) {
@@ -49,6 +54,7 @@ import androidx.compose.ui.unit.dp
             when (sheet) {
                 Sheet.INBOX -> InboxOptions(m)
                 Sheet.FOLDER -> FolderOptions(m)
+                Sheet.SYNC -> Unit
                 Sheet.LICENSE -> {
                     val context = LocalContext.current
                     val license = remember { context.assets.open("ChordWeave-OFL.txt").bufferedReader().use { it.readText() } }
@@ -61,7 +67,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable private fun ColumnScope.FolderOptions(m: StudyModel) {
     val input = LocalInputs.current
-    Label("原题与过程图仅保存在本机。点开文件夹可查看图片。", 15, color = palette.muted)
+    Label("点开文件夹可查看本机的原题与过程图。连接文件服务器后可以跨设备同步。", 15, color = palette.muted)
     for (name in listOf("图库", "过程图")) {
         val count = if (name == "图库") m.stats.total else m.data.cards.values.count { it.ink != null }
         Row(Modifier.fillMaxWidth().clip(corner).background(palette.high).clickable(enabled = !m.busy, role = Role.Button) {

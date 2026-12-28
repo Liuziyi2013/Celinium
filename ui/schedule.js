@@ -34,6 +34,21 @@ const Review = (() => {
     const queue = due(cards,today).filter(k=>!skip.includes(k)).slice(0,limit);
     return {queue, total:queue.length, index:0, repeats:{}, done:[], day:today};
   }
+  // Keep the active round local, but drop cards removed or rescheduled by a peer.
+  function afterSync(round,cards,limit,today=date()) {
+    if (round) {
+      const exists=key=>Object.hasOwn(cards,key);
+      const queue=round.queue.filter(key=>exists(key) && cards[key].due<=today);
+      const done=round.done.filter(exists);
+      if (queue.length || done.length) {
+        const index=Math.max(0,queue.indexOf(round.queue[round.index]));
+        const repeats=Object.fromEntries(Object.entries(round.repeats || {}).filter(([key])=>queue.includes(key)));
+        return {...round,queue,done,index,repeats,total:queue.length+done.length};
+      }
+    }
+    const nextRound=start(cards,limit,today);
+    return nextRound.total?nextRound:null;
+  }
   function next(round,grade) {
     const queue = [...round.queue];
     const repeats = {...round.repeats};
@@ -52,6 +67,6 @@ const Review = (() => {
       upcoming:days.map(day=>({day,count:all.filter(c=>c.due===day).length})),
       hardest:Object.keys(cards).filter(k=>cards[k].lapses>0).sort((a,b)=>cards[b].lapses-cards[a].lapses).slice(0,5)};
   }
-  return {date, add, progress, rate, due, start, next, stats};
+  return {date, add, progress, rate, due, start, afterSync, next, stats};
 })();
 if (typeof module !== 'undefined') module.exports = Review;

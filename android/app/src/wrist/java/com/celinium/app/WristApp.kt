@@ -29,7 +29,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 
-internal enum class WristPanel { MAIN, SCALE, SHAPE, LIMIT, FILES, LICENSE, TRANSFER }
+internal enum class WristPanel { MAIN, SCALE, SHAPE, LIMIT, FILES, LICENSE, TRANSFER, SYNC }
 
 @Composable internal fun Celinium(m: StudyModel, dragging: Boolean) {
     val context = LocalContext.current

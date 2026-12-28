@@ -1,22 +1,30 @@
 # Celinium · 错题盲盒
 
-Celinium 是适用于 Windows 和 Android 的离线错题复习器。导入带答案的照片或截图，先遮住答案，手写重做，再根据掌握程度安排下次复习。两个版本都无需登录或联网。
+Celinium 是适用于 Windows 和 Android 的错题复习器。导入带答案的照片或截图，先遮住答案，手写重做，再根据掌握程度安排下次复习。核心复习功能离线可用，无需账号或 Celinium 服务器。0.3.0 起还可选连接自己的文件服务器，在 Windows、安卓手机和手表间同步。
 
 ## 安卓版
 
-在 Android 8.0 及以上设备上选择 [手机与平板](dist/Celinium_0.2.0_Android.apk)、[普通安卓手表](dist/Celinium_0.2.0_AndroidWatch.apk) 或 [Wear OS](dist/Celinium_0.2.0_WearOS.apk) 安装。安卓版使用 Kotlin 和 Jetpack Compose，与桌面版共用 ChordWeave 字体和插画。**卸载或清除应用数据前，请导出备份。** 详见[安卓使用、备份与构建说明](android/README.md)。
+在 Android 8.0 及以上设备上选择 [手机与平板](dist/Celinium_0.3.0_Android.apk)、[普通安卓手表](dist/Celinium_0.3.0_AndroidWatch.apk) 或 [Wear OS](dist/Celinium_0.3.0_WearOS.apk) 安装。安卓版使用 Kotlin 和 Jetpack Compose，与桌面版共用 ChordWeave 字体和插画。**卸载或清除应用数据前，请导出备份。** 详见[安卓使用、备份与构建说明](android/README.md)。
 
 ## Windows 版安装、运行与更新
 
 以下章节介绍 Windows 版。桌面应用使用 Tauri v2、Rust 和原生 HTML、CSS、JavaScript，运行时无需 Node 或数据库。
 
-- **推荐安装**：双击 [dist/Celinium_0.1.0_x64-setup.exe](dist/Celinium_0.1.0_x64-setup.exe)，按向导完成安装。这是面向 64 位 Windows 10 或更高版本的简体中文离线安装包。
+- **推荐安装**：双击 [dist/Celinium_0.3.0_x64-setup.exe](dist/Celinium_0.3.0_x64-setup.exe)，按向导完成安装。这是面向 64 位 Windows 10 或更高版本的简体中文离线安装包。
 - **安装位置**：默认安装到 `%LOCALAPPDATA%\Programs\Celinium`，只对当前用户生效，不需要管理员权限。安装时会检查已有 Microsoft Edge WebView2 Runtime；缺少时给出提示，由用户另行安装。安装完成后会创建开始菜单快捷方式，完成页可以勾选「创建桌面快捷方式」。
 - **升级、修复和卸载**：再次运行同版或更新版本的安装包会更新程序文件，保留原有题库、手写过程和设置。安装和卸载会检查 Celinium 是否仍占用程序文件。卸载会移除 Celinium 创建的程序文件和快捷方式，保留用户题库，也会保留用户自行创建或替换过的无关快捷方式。
 - **便携运行**：也可以不安装，将 [Celinium-M3E-Windows-x64.zip](Celinium-M3E-Windows-x64.zip) 完整解压后运行 `Celinium.exe`。压缩包包含程序、`WebView2Loader.dll` 和字体许可 [ChordWeave-OFL.txt](licenses/ChordWeave-OFL.txt)，不含题图、学习记录或设置。直接运行 [dist/Celinium.exe](dist/Celinium.exe) 时需将 DLL 放在同一目录。
 - **数据位置**：默认数据目录为 `%USERPROFILE%\Documents\Celinium`，安装与卸载不会修改它，也可从「设置 → 本地存储 → 打开资料夹」定位。更新前先保存手写笔迹并退出旧窗口，再运行新版；应用会沿用原有题库。
 - 空题库从首页开始。点击「试试示例」会把一张几何题加入题库。已有到期题时，启动直接进入复习，点「首页」可以随时返回导入入口。
-- [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt) 列出安装包、便携压缩包和三个运行文件的 SHA-256。安装包与程序尚未做商业代码签名，Windows 可能显示「未知发布者」提示。
+- [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt) 列出 Windows 安装包、便携压缩包、三个运行文件和打包时已有的同版安卓 APK 的 SHA-256。安装包与程序尚未做商业代码签名，Windows 可能显示「未知发布者」提示。
+
+## 多平台同步
+
+Windows、安卓手机、普通安卓手表和 Wear OS 均可通过自己的 WebDAV 或 SMB 文件服务器同步题图、手写过程、遮挡、科目和复习进度。同步默认关闭。在「设置 → 多平台同步」填写服务器和凭据。首次连接会检查所选目录下的 `Celinium/config.json`，仅在 `Celinium` 文件夹不存在时才创建。
+
+- WebDAV 推荐 HTTPS，SMB 使用 `smb://主机/共享名`。HTTP 会明文传输账号与题库，只在可信网络中使用。密码加密保存在本机，不写入共享配置。
+- 同一张题的不同字段可分别合并。同一项被两端改成不同结果、或删改相撞时会暂停并让你选择保留本机或服务器，不会静默覆盖。详细规则、版本目录和恢复方式见 [docs/SYNC.md](docs/SYNC.md)。
+- 自动同步在应用打开时每 30 秒检查一次，断线按退避间隔重试，冲突未处理时停下。仍可随时手动同步。
 
 ## 界面与字体
 
@@ -50,13 +58,15 @@ Celinium 是适用于 Windows 和 Android 的离线错题复习器。导入带�
 | `过程图` | 将原图和透明笔迹合成的 PNG。再次保存会更新过程图，原题不变。 |
 | `收件箱` | 手机传图的投递目录。应用每 2 秒检查一次。 |
 | `state.json` 和 `state.json.bak` | 复习进度、遮挡区域、过程图文件名及备份。 |
+| `sync.json` | 本机上次同步的题库编号、版本和索引摘要。 |
+| `.sync-connection.dpapi` | 当前 Windows 用户加密保存的连接信息。换机后请重新输入。自动同步开关单独保存在本机 WebView2 的 localStorage。 |
 | `config.json` | 每轮题量。主题和动效偏好单独保存在本机 WebView2 的 localStorage。 |
 
-程序用本地 asset protocol 读取题图，启用单实例文件锁、原子写入和备份恢复。若另一个 Celinium 实例占用了题库，启动时的「再试一次」会在原窗口重新打开题库。删除卡片会同时删除原图、缩略图、过程图和复习记录，请在确认前核对。备份时退出程序，复制整个数据目录。
+程序用本地 asset protocol 读取题图，启用单实例文件锁、原子写入和备份恢复。若另一个 Celinium 实例占用了题库，启动时的「再试一次」会在原窗口重新打开题库。删除卡片会同时删除原图、缩略图、过程图和复习记录，请在确认前核对。备份时退出程序，复制数据目录。向他人提供题库前请排除 `.sync-connection.dpapi` 并核对是否有私人内容。
 
 支持 JPG、PNG、WebP、GIF、BMP，单张最大 64 MB，单边不超过 16384 像素，总像素不超过 3600 万。HEIC 请先转为 JPEG，或在 iPhone 相机设置里选「兼容性最佳」。
 
-手机传图可用 LocalSend 或自选同步工具把照片送到电脑，再移入收件箱。程序等待大小和修改时间稳定后再导入，成功保存原图、缩略图和记录后才移走文件。损坏或不支持的文件留在收件箱。应用没有上传、遥测、OCR 或云同步功能。若 Windows 防火墙询问，拒绝 Celinium 联网不影响核心功能。
+手机传图可用 LocalSend 或自选同步工具把照片送到电脑，再移入收件箱。程序等待大小和修改时间稳定后再导入，成功保存原图、缩略图和记录后才移走文件。损坏或不支持的文件留在收件箱。应用没有遥测、OCR、广告或 Celinium 运营的云服务。未连接或未触发同步时只访问本机文件；主动开启同步后只连接你填写的服务器。若 Windows 防火墙询问，拒绝 Celinium 联网仍可使用全部离线复习功能。
 
 ## 开发与构建
 
@@ -69,6 +79,7 @@ Celinium 是适用于 Windows 和 Android 的离线错题复习器。导入带�
 | `ui/views.js`、`ui/app.js` | 页面模板、导航、键盘和触控交互 |
 | `ui/storage.js`、`ui/schedule.js`、`ui/writing.js` | 本地存储桥接、复习排程、手写和遮挡 |
 | `src-tauri/src/` | 桌面命令、题库、图片和笔迹合成、测试 |
+| `sync-core/` | Windows 和安卓共用的 WebDAV、SMB、版本校验、冲突合并和 JNI 接口 |
 
 安装 Rust、MSVC Build Tools、WebView2 和 Tauri CLI 后，在 `src-tauri` 运行 `cargo tauri dev` 或 `cargo tauri build`。前端无需构建步骤。本机已有项目专用的 Rust GNU 和 LLVM-MinGW 工具链。在项目根目录执行以下命令可离线重建并验证便携版。
 
@@ -94,7 +105,7 @@ Windows 安装包由项目内的脚本构建。打包需要 Python 3.11+、Pillo
     node tests/material-ui.cjs
 
 - 字体检查读取打包用的 TTF，核对字重轴，以及前端、Rust、安卓 Kotlin 源码和安卓插画中的可打印字符。动画测试核对浏览器实际加载的字族和动态字重。
-- 11 项排程测试和 6 项 Rust 测试覆盖评分、排序、去重、进度恢复、收件箱、手写合成、删除清理和锁释放后的同窗口重试。
+- 12 项排程测试与 9 项 Windows Rust 测试覆盖评分、同步后队列更新、去重、进度恢复、收件箱、手写合成、删除清理、凭据保护和锁释放后的同窗口重试。共享同步库另有单元测试及本地服务器联调，参见[同步验证](docs/SYNC.md#开发与验证)。
 - 浏览器测试使用 Edge 和 Playwright。`tests/material-ui.cjs` 在 18 种尺寸下执行 293 次界面检查，覆盖导航、深浅色、动效、长文件名、遮挡、对比、大图、撤销、触控目标和外部请求。`tests/lifecycle.cjs` 用私有内存题库模拟原生事件，验证重试、未保存遮挡、取消和确认关窗、保存失败、跨年和唤醒刷新。设置环境变量 `CAPTURE_M3=1` 可把截图更新到 `test-output/m3/`。预览使用模拟数据，不会读写真实题库。
 - 字体检查确认界面、Rust 源码和随安装包生成的文字都有 ChordWeave 字形；测试题图也使用同一字体。安装器隔离测试通过后会写入 `test-output/windows-installer.json`。
 - `tests/native-*.cjs` 和 `tests/native-clipboard.ps1` 是桌面交互脚本。它们通过 `tests/native-context.cjs` 只连接根目录位于 `test-output/native-profile` 的测试窗口，否则拒绝运行。不要把测试指向真实学习资料。

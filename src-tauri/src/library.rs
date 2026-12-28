@@ -14,6 +14,7 @@ pub struct Card {
     pub ink:Option<String>, #[serde(default)] pub masks:Vec<[f64;4]>,
     pub hash:String,pub width:u32,pub height:u32,
     #[serde(default)] pub subject:String,
+    #[serde(default)] pub revision:u64,
 }
 #[derive(Serialize,Deserialize,Default,Clone)]
 struct Data {cards:BTreeMap<String,Card>}
@@ -38,6 +39,11 @@ struct Store {
     observed:HashMap<PathBuf,Stamp>,processed:HashMap<PathBuf,Stamp>,
 }
 pub struct Library {root:PathBuf,store:Result<Store,String>}
+
+pub fn save_private(root:&Path,name:&str,bytes:&[u8])->Result<(),String>{
+    if name.is_empty() || !name.starts_with('.') || name.contains(['/', '\\', ':']) {return Err("本机配置名称无效。".into());}
+    atomic(&root.join(name),bytes)
+}
 
 #[link(name="kernel32")]
 extern "system" {fn GetLocalTime(time:*mut [u16;8]);}
@@ -190,7 +196,7 @@ impl Library {
         atomic(&original,&img.bytes)?;
         if let Err(e)=atomic(&thumb,&img.thumb){let _=fs::remove_file(&original);return Err(e);}
         let card=Card{progress:Progress{due:today,interval:0,ease:2.5,reps:0,lapses:0,last:None,last_grade:None},
-            ink:None,masks:vec![],hash:img.hash,width:img.width,height:img.height,subject:String::new()};
+            ink:None,masks:vec![],hash:img.hash,width:img.width,height:img.height,subject:String::new(),revision:0};
         s.data.cards.insert(name.clone(),card);
         if let Err(e)=save(&root,&s.data){s.data.cards.remove(&name);let _=fs::remove_file(&original);let _=fs::remove_file(&thumb);return Err(e);}
         out.added.push(name); Ok(out)
@@ -256,18 +262,21 @@ impl Library {
         }
         save(&root,&data)?; s.data=data;Ok(())
     }
-    pub fn save_ink(&mut self,id:&str,bytes:&[u8])->Result<String,String>{
+    pub fn save_ink(&mut self,name:&str,id:&str,bytes:&[u8])->Result<String,String>{
         let root=self.root.clone();let s=self.store()?;
         let mut data=s.data.clone();
-        let (name,c)=data.cards.iter_mut().find(|(_,c)|c.hash==id).ok_or("手写对应的题目不存在。")?;
+        let c=data.cards.get_mut(name).filter(|c|c.hash==id).ok_or("手写对应的题目不存在。")?;
         let base=root.join("图库").join(name);
         let composed=media::compose(&base,bytes)?;
         let filename=format!("{name}.png");
         let path=root.join("过程图").join(&filename);
-        atomic(&path,&composed)?;
-        if c.ink.as_ref()!=Some(&filename){
-            c.ink=Some(filename.clone());save(&root,&data)?;s.data=data;
-        }
+        let mut transaction=sync::MediaTransaction::default();
+        transaction.install(&path,c.ink.as_ref()==Some(&filename),composed.as_slice())?;
+        c.ink=Some(filename.clone());
+        c.revision=c.revision.saturating_add(1);
+        save(&root,&data)?;
+        transaction.commit();
+        s.data=data;
         Ok(filename)
     }
     pub fn delete(&mut self,name:&str)->Result<(),String>{
@@ -293,3 +302,5 @@ impl Library {
         Ok(())
     }
 }
+
+mod sync;

@@ -32,6 +32,7 @@ async function setUpNative() {
           if (++api.loads === 1) throw Error('题库正在使用');
           return {cards:{'练习.png':structuredClone(card)},root:'test',limit:20,alerts:[]};
         }
+        if (command==='sync_connection_load') return null;
         if (command==='scan_inbox') return {added:[],duplicates:0,errors:[]};
         if (command==='save_ink') {
           if (api.failInk) throw Error('测试写入失败');

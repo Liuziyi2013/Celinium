@@ -4,6 +4,8 @@ mod library;
 mod media;
 #[cfg(test)] mod tests;
 use library::{Changes, Library, Output, Snapshot};
+
+mod sync;
 use std::{path::PathBuf, sync::Mutex};
 use tauri::{Manager, State};
 
@@ -87,17 +89,25 @@ fn save_ink(state: State<AppState>, request: tauri::ipc::Request<'_>) -> Result<
         _ => return Err("没有收到笔迹数据。".into()),
     };
     let name = request.headers().get("x-card").and_then(|v| v.to_str().ok()).ok_or("缺少卡片编号。")?;
-    locked(&state)?.save_ink(name,bytes)
+    let key=request.headers().get("x-card-key").and_then(|v|v.to_str().ok()).ok_or("缺少题图名称。")?;
+    let key=key.as_bytes().chunks_exact(2).take(255).map(|b|std::str::from_utf8(b).ok().and_then(|n|u8::from_str_radix(n,16).ok())).collect::<Option<Vec<_>>>().ok_or("题图名称无效。")?;
+    locked(&state)?.save_ink(std::str::from_utf8(&key).map_err(|_|"题图名称无效。")?,name,bytes)
 }
 
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
+            #[cfg(feature="native-test-profile")]
+            let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().expect("project root").join("test-output").join("native-profile");
+            #[cfg(feature="native-test-profile")]
+            app.asset_protocol_scope().allow_directory(&root,true)?;
+            #[cfg(not(feature="native-test-profile"))]
             let root = app.path().document_dir()?.join("Celinium");
             app.manage(Mutex::new(Library::new(root)));
+            app.manage(sync::Session::default());
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![load_library, import_files, import_image, paste_image, scan_inbox, update_card, delete_card, set_limit, open_folder, save_ink])
+        .invoke_handler(tauri::generate_handler![load_library, import_files, import_image, paste_image, scan_inbox, update_card, delete_card, set_limit, open_folder, save_ink, sync::sync_now, sync::sync_finish, sync::sync_connection_load, sync::sync_connection_clear])
         .run(tauri::generate_context!())
         .expect("Celinium 启动失败");
 }

@@ -22,6 +22,7 @@ import kotlin.math.roundToInt
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = gap) {
         PageHeader(m)
         PairPanels({ LimitPanel(m,it) }, { AppearancePanel(m,it) })
+        SyncPanel(m, Modifier.fillMaxWidth())
         PairPanels({ StoragePanel(m,it) }, { IntakePanel(it) })
         Spacer(Modifier.height(12.dp))
     }
@@ -119,7 +120,7 @@ import kotlin.math.roundToInt
         Spacer(Modifier.height(20.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = gap) {
             Glyph("lock", palette.muted, 18)
-            Label("离线使用，无需登录，题图不会上传。", 14, color = palette.muted)
+            Label("无需登录即可离线使用。连接服务器后可同步题库。", 14, color = palette.muted)
         }
         Action("ChordWeave 字体许可", "info", Kind.TEXT, pad = 0) { m.sheet = Sheet.LICENSE }
     }

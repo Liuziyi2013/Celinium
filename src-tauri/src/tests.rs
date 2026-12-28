@@ -83,7 +83,7 @@ fn ink_is_composited_over_original_and_delete_cleans_it(){
     let mut drawing=ImageBuffer::from_pixel(120,90,Rgba([0,0,0,0]));
     for x in 30..80 {for y in 40..48 {drawing.put_pixel(x,y,Rgba([222,38,48,255]));}}
     let mut png=Cursor::new(Vec::new());DynamicImage::ImageRgba8(drawing).write_to(&mut png,image::ImageFormat::Png).unwrap();
-    let stem=lib.save_ink(&hash,png.get_ref()).unwrap();
+    let stem=lib.save_ink(&name,&hash,png.get_ref()).unwrap();
     assert_eq!(stem,name.clone()+".png");
     let file=root.join("过程图").join(&stem);assert!(file.is_file());
     let saved=image::open(&file).unwrap();
@@ -91,7 +91,11 @@ fn ink_is_composited_over_original_and_delete_cleans_it(){
     assert_eq!(saved.get_pixel(0,0).0,[250,248,240,255]);
     assert_eq!(saved.get_pixel(50,44).0,[222,38,48,255]);
     assert_eq!(lib.snapshot().unwrap().cards[&name].ink.as_deref(),Some(stem.as_str()));
-    assert!(lib.save_ink(&hash,b"not png").is_err());
+    let before=fs::read(root.join("state.json")).unwrap();
+    lib.save_ink(&name,&hash,png.get_ref()).unwrap();
+    assert_ne!(before,fs::read(root.join("state.json")).unwrap());
+    assert_eq!(lib.snapshot().unwrap().cards[&name].revision,2);
+    assert!(lib.save_ink(&name,&hash,b"not png").is_err());
     drop(lib);
     let mut reopened=Library::new(root.clone());assert_eq!(reopened.snapshot().unwrap().cards[&name].ink.as_deref(),Some(stem.as_str()));
     reopened.delete(&name).unwrap();assert!(!file.exists());
@@ -137,4 +141,64 @@ fn rejects_corrupt_inputs_without_mutating_library(){
     let mut out=Default::default();lib.import_path(&root.join("missing.png"),false,&mut out);
     assert_eq!(out.errors.len(),1);assert!(lib.snapshot().unwrap().cards.is_empty());
     drop(lib);fs::remove_dir_all(root).unwrap();
+}
+fn sync_change(key:Option<String>,name:&str,photo:&str,ink:Option<String>,replace_ink:bool,fields:celinium_sync::Fields)->celinium_sync::Change{
+    celinium_sync::Change{key,name:name.into(),photo:photo.into(),ink,replace_ink,fields}
+}
+fn sync_fields(due:&str,masks:Vec<[f32;4]>,subject:&str)->celinium_sync::Fields{
+    celinium_sync::Fields{progress:celinium_sync::Progress{due:due.into(),interval:0,ease:2.5,reps:0,lapses:0,last:None,last_grade:None},masks,subject:subject.into(),width:120,height:80}
+}
+fn sync_plan(expected:String,cursor:Option<celinium_sync::Cursor>,changes:Vec<celinium_sync::Change>,remove:Vec<String>)->celinium_sync::Plan{
+    celinium_sync::Plan{report:Default::default(),expected,cursor,changes,remove}
+}
+#[test]
+fn sync_apply_installs_remote_media_rolls_back_and_cleans_up(){
+    let root=scratch("sync-apply");let mut lib=Library::new(root.clone());assert!(lib.snapshot().unwrap().cards.is_empty());
+    let temp=tempfile::tempdir().unwrap();
+    let original=picture([210,120,75,255],120,80);let photo_id=celinium_sync::digest(&original.bytes);
+    fs::write(temp.path().join(&photo_id),&original.bytes).unwrap();
+    let old_ink=picture([245,245,245,255],120,80);let old_ink_id=celinium_sync::digest(&old_ink.bytes);fs::write(temp.path().join(&old_ink_id),&old_ink.bytes).unwrap();
+    let name="20261227-100000-同步.png";let lib_id="f".repeat(32);
+    let expected=celinium_sync::digest(&fs::read(root.join("state.json")).unwrap());
+    let fields=sync_fields("2026-12-27",vec![[0.1,0.2,0.3,0.4]],"几何");
+    let cursor=celinium_sync::Cursor{library:lib_id.clone(),version:1,digest:"1".repeat(64)};
+    let plan=sync_plan(expected,Some(cursor.clone()),vec![sync_change(None,name,&photo_id,Some(old_ink_id.clone()),true,fields)],vec![]);
+    lib.apply_sync(&plan,temp.path()).unwrap();
+    let snap=lib.snapshot().unwrap();let card=&snap.cards[name];assert_eq!(card.progress.due,"2026-12-27");assert_eq!(card.masks,vec![[0.10000000149011612,0.20000000298023224,0.30000001192092896,0.4000000059604645]]);assert_eq!(card.subject,"几何");assert_eq!(card.ink.as_deref(),Some("20261227-100000-同步.png.png"));assert_eq!(card.hash,original.hash);
+    assert_eq!(fs::read(root.join("图库").join(name)).unwrap(),original.bytes.as_slice());assert!(root.join("缩略图").join(format!("{name}.png")).is_file());assert_eq!(fs::read(root.join("过程图").join(format!("{name}.png"))).unwrap(),old_ink.bytes.as_slice());
+    assert_eq!(serde_json::from_slice::<celinium_sync::Cursor>(&fs::read(root.join("sync.json")).unwrap()).unwrap().version,1);
+    drop(lib);lib=Library::new(root.clone());assert!(lib.snapshot().unwrap().cards.contains_key(name));
+
+    // Corrupt downloaded ink is rejected before any local file or state changes.
+    let before_state=fs::read(root.join("state.json")).unwrap();let bad_id=celinium_sync::digest(b"not a png");fs::write(temp.path().join(&bad_id),b"not a png").unwrap();
+    let bad=sync_plan(celinium_sync::digest(&before_state),Some(celinium_sync::Cursor{version:2,digest:"2".repeat(64),..cursor.clone()}),vec![sync_change(Some(name.into()),name,&photo_id,Some(bad_id),true,sync_fields("2026-12-30",vec![], "化学"))],vec![]);
+    assert!(lib.apply_sync(&bad,temp.path()).is_err());assert_eq!(fs::read(root.join("state.json")).unwrap(),before_state);assert_eq!(fs::read(root.join("过程图").join(format!("{name}.png"))).unwrap(),old_ink.bytes.as_slice());
+
+    let new_ink=picture([75,120,240,255],120,80);let new_ink_id=celinium_sync::digest(&new_ink.bytes);fs::write(temp.path().join(&new_ink_id),&new_ink.bytes).unwrap();
+    let expected=celinium_sync::digest(&fs::read(root.join("state.json")).unwrap());
+    let update=sync_plan(expected,Some(celinium_sync::Cursor{library:lib_id.clone(),version:2,digest:"2".repeat(64)}),vec![sync_change(Some(name.into()),name,&photo_id,Some(new_ink_id.clone()),true,sync_fields("2026-12-30",vec![], "化学"))],vec![]);
+    lib.apply_sync(&update,temp.path()).unwrap();let snap=lib.snapshot().unwrap();assert_eq!(snap.cards[name].progress.due,"2026-12-30");assert!(snap.cards[name].masks.is_empty());assert_eq!(fs::read(root.join("过程图").join(format!("{name}.png"))).unwrap(),new_ink.bytes.as_slice());
+
+    // A later item fails after the first has replaced a process image.
+    let before=fs::read(root.join("state.json")).unwrap();
+    let conflicting="已有文件.png";
+    let untracked=root.join("图库").join(conflicting);
+    fs::write(&untracked,b"untracked").unwrap();
+    let invalid=sync_plan(celinium_sync::digest(&before),None,vec![
+        sync_change(Some(name.into()),name,&photo_id,Some(old_ink_id),true,sync_fields("2026-12-31",vec![],"")),
+        sync_change(None,conflicting,&photo_id,None,false,sync_fields("2026-12-31",vec![],"")),
+    ],vec![]);
+    assert!(lib.apply_sync(&invalid,temp.path()).is_err());
+    assert_eq!(fs::read(&untracked).unwrap(),b"untracked");
+    assert_eq!(fs::read(root.join("过程图").join(format!("{name}.png"))).unwrap(),new_ink.bytes);
+    assert_eq!(fs::read(root.join("state.json")).unwrap(),before);
+    let expected=celinium_sync::digest(&before);
+    let remove=sync_plan(expected,None,vec![],vec![name.into()]);lib.apply_sync(&remove,temp.path()).unwrap();assert!(lib.snapshot().unwrap().cards.is_empty());assert!(!root.join("图库").join(name).exists());assert!(!root.join("缩略图").join(format!("{name}.png")).exists());assert!(!root.join("过程图").join(format!("{name}.png")).exists());
+    assert!(!fs::read_dir(&root).unwrap().flatten().any(|e|e.file_name().to_string_lossy().starts_with(".sync-backup")));
+    drop(lib);fs::remove_dir_all(root).unwrap();
+}
+#[test]
+fn dpapi_protects_local_connection_roundtrip(){
+    let plain=br#"{"address":"https://nas.example/dav","username":"reader","password":"not-in-clear"}"#;
+    let sealed=crate::sync::protect(plain).unwrap();assert_ne!(sealed,plain);assert!(!sealed.windows(10).any(|w|w==b"not-in-cle"));assert_eq!(crate::sync::unprotect(&sealed).unwrap(),plain);
 }

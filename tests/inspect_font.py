@@ -58,7 +58,8 @@ for i in range(record_count):
             covered.update(range(start, end + 1))
 print("cmap codepoints", len(covered))
 sources = [p for p in ui.rglob('*') if p.suffix in {'.html', '.css', '.js'}]
-sources += [p for p in (ui.parent / 'src-tauri' / 'src').glob('*.rs') if p.name != 'tests.rs']
+sources += [p for p in (ui.parent / 'src-tauri' / 'src').rglob('*.rs') if p.name != 'tests.rs']
+sources += [p for p in (ui.parent / 'sync-core' / 'src').rglob('*.rs') if p.name != 'tests.rs']
 android = ui.parent / 'android' / 'app' / 'src' / 'main'
 sources += [p for variant in ('main', 'phone', 'wrist') for p in (android.parent / variant).rglob('*.kt')]
 sources += list(android.glob('assets/art.xml'))

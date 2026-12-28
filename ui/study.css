@@ -224,6 +224,48 @@
 .tips-list .icon { color: var(--primary); margin-top: 2px; }
 .tips-list strong { font-size: 17px; }
 .tips-list p { margin-top: 4px; }
+.sync-card { grid-column: 1/-1; min-width: 0; }
+.sync-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.sync-heading h2 { margin-bottom: 6px; }
+.sync-badge { flex: none; display: inline-flex; align-items: center; min-height: 32px; padding: 5px 13px; border-radius: 100px; font-size: 14px; font-weight: 600; background: var(--surface-high); color: var(--muted); white-space: nowrap; }
+.sync-badge.ok { background: var(--blue); color: var(--on-blue); }
+.sync-badge.warn { background: var(--pink); color: var(--on-pink); }
+.sync-badge.error { background: var(--danger-bg); color: var(--danger); }
+.sync-connected { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-radius: 16px; background: var(--surface-high); margin-bottom: 16px; }
+.sync-connected>div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.sync-connected code { overflow-wrap: anywhere; font-weight: 550; }
+.sync-label { color: var(--primary); font-weight: 680; }
+.sync-user,.sync-time,.sync-note { color: var(--muted); font-size: 14px; }
+.sync-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 0; }
+.sync-switch { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 14px; border-radius: 30px; font-weight: 580; }
+.sync-switch span { display: grid; place-items: center; width: 34px; height: 24px; padding: 3px; border-radius: 20px; background: var(--surface-highest); border: 1px solid var(--outline); color: transparent; transition: background-color .2s var(--standard); }
+.sync-switch .icon { width: 18px; height: 18px; }
+.sync-switch[aria-checked="true"] span { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.sync-switch[aria-checked="false"] span { background: var(--surface-highest); border-color: var(--outline); color: transparent; justify-content: start; }
+.sync-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 18px; line-height: 1.55; }
+.sync-note .icon,.sync-error .icon { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+.sync-error { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 12px 16px; border-radius: 14px; color: var(--danger); background: var(--danger-bg); overflow-wrap: anywhere; }
+.sync-form { margin-top: 4px; }
+.sync-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 16px; }
+.sync-field { display: grid; gap: 7px; min-width: 0; color: var(--muted); font-size: 14px; font-weight: 550; }
+.sync-field.sync-wide { grid-column: 1/-1; }
+.sync-field input { width: 100%; min-height: 52px; padding: 12px 15px; border-radius: 14px; border: 1px solid var(--outline); background: var(--bg); color: var(--on-surface); font-size: 16px; font-weight: 480; user-select: text; }
+.sync-field input:disabled { opacity: .55; }
+.sync-protocols { margin-top: 14px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.sync-plain { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; color: var(--muted); font-size: 14px; min-height: 44px; cursor: pointer; }
+.sync-plain input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--primary); }
+.sync-conflict { padding: 18px 20px; border-radius: 18px; background: var(--pink); color: var(--on-pink); }
+.sync-conflict strong { font-size: 18px; }
+.sync-conflict p { margin-top: 4px; }
+.sync-conflict ul { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.sync-conflict .sync-actions { margin-top: 12px; }
+.sync-conflict .btn-text { color: inherit; }
+@media (max-width: 699px) {
+  .sync-heading { flex-direction: column; gap: 8px; }
+  .sync-connected { align-items: flex-start; flex-direction: column; }
+  .sync-fields { grid-template-columns: minmax(0,1fr); }
+  .sync-actions .btn { flex: 1 1 auto; }
+}
 
 @media (min-width: 700px) and (max-width: 1050px) {
   .review-header { grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); }

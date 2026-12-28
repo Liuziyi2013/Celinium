@@ -30,9 +30,13 @@ def check_build():
             fp.seek(struct.unpack('<I', fp.read(4))[0])
             if fp.read(6) != b'PE\0\0\x64\x86':
                 raise ValueError(f'Not a Windows x64 binary: {file}')
-    inputs = [p for folder in ('ui', 'src-tauri/src', 'src-tauri/icons', 'src-tauri/capabilities')
+    inputs = [p for folder in ('ui', 'sync-core/src', 'src-tauri/src', 'src-tauri/icons', 'src-tauri/capabilities')
               for p in (ROOT / folder).rglob('*') if p.is_file()]
     inputs.extend(ROOT / 'src-tauri' / name for name in ('tauri.conf.json', 'Cargo.toml', 'Cargo.lock', 'build.rs'))
+    inputs.extend(ROOT / 'sync-core' / name for name in ('Cargo.toml', 'Cargo.lock'))
+    binary = SOURCES['Celinium.exe'].read_bytes()
+    if any('native-profile'.encode(encoding) in binary for encoding in ('utf-8', 'utf-16-le')):
+        raise RuntimeError('Refusing to ship the isolated native test profile.')
     if any(p.stat().st_mtime_ns > SOURCES['Celinium.exe'].stat().st_mtime_ns for p in inputs):
         raise RuntimeError('Release is older than the source. Rebuild before packaging.')
     return conf['version']

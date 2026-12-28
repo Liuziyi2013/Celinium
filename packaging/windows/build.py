@@ -75,7 +75,15 @@ def main():
     shutil.copy2(setup, public)
     if digest(public) != digest(setup):
         raise RuntimeError('Installer copy did not validate')
-    hashes = [f'{digest(p)}  {p.relative_to(ROOT).as_posix()}' for p in [public, PORTABLE, *(DIST / n for n in SOURCES)]]
+    packages = [public, PORTABLE, *(DIST / n for n in SOURCES)]
+    for platform in ('Android', 'AndroidWatch', 'WearOS'):
+        apk = DIST / f'Celinium_{version}_{platform}.apk'
+        if apk.is_file():
+            expected = Path(str(apk) + '.sha256').read_text(encoding='ascii').split()
+            if expected != [digest(apk), apk.name]:
+                raise ValueError(f'Android checksum mismatch: {apk.name}')
+            packages.append(apk)
+    hashes = [f'{digest(p)}  {p.relative_to(ROOT).as_posix()}' for p in packages]
     (DIST/'SHA256SUMS.txt').write_text('\n'.join(hashes)+'\n', encoding='utf-8')
     print(*hashes, sep='\n')
 

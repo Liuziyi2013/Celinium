@@ -54,7 +54,7 @@ internal fun JSONArray.readMasks(): List<Mask> {
 private fun JSONObject.optional(key: String) = if (isNull(key)) null else getString(key)
 private fun JSONArray.strings() = List(length()) { getString(it) }
 private fun json(value: Any?) = value ?: JSONObject.NULL
-private fun safeFile(name: String) = name.isNotBlank() && name != "." && name != ".." &&
+internal fun safeFile(name: String) = name.isNotBlank() && name != "." && name != ".." &&
     name.none { it == '/' || it == '\\' || it == ':' || it.code < 32 }
 
 internal data class Snapshot(val cards: Cards = emptyMap(), val round: Round? = null) {
@@ -66,7 +66,7 @@ internal data class Snapshot(val cards: Cards = emptyMap(), val round: Round? = 
                 put("due", p.due.toString()); put("interval", p.interval); put("ease", p.ease)
                 put("reps", p.reps); put("lapses", p.lapses); put("last", json(p.last?.toString()))
                 put("lastGrade", json(p.lastGrade?.name?.lowercase(Locale.ROOT)))
-                put("ink", json(card.ink)); put("masks", card.masks.toArray()); put("subject", "")
+                put("ink", json(card.ink)); put("masks", card.masks.toArray()); put("subject", card.subject)
                 put("hash", card.hash); put("width", card.width); put("height", card.height); put("revision", card.revision)
             })
         }
@@ -98,7 +98,7 @@ internal data class Snapshot(val cards: Cards = emptyMap(), val round: Round? = 
                     val hash = getString("hash")
                     require(hashPattern.matches(hash))
                     val w = getInt("width"); val h = getInt("height"); checkSize(w,h)
-                    StudyCard(key, hash, w, h, p, optJSONArray("masks")?.readMasks().orEmpty(), ink, optLong("revision"))
+                    StudyCard(key, hash, w, h, p, optJSONArray("masks")?.readMasks().orEmpty(), ink, optLong("revision"), optString("subject"))
                 }
             }
             val round = root.optJSONObject("round")?.let {
@@ -118,8 +118,8 @@ internal data class Snapshot(val cards: Cards = emptyMap(), val round: Round? = 
 
 /** Only the model's serialized IO operations mutate this store. Published card maps are immutable. */
 internal class Library(private val context: Context, val root: File = File(context.filesDir, "Celinium")) : Closeable {
-    private val state = File(root, "state.json")
-    private val backup = File(root, "state.json.bak")
+    internal val state = File(root, "state.json")
+    internal val backup = File(root, "state.json.bak")
     private val config = File(root, "config.json")
     private var handle: RandomAccessFile? = null
     private var lock: FileLock? = null
@@ -129,6 +129,7 @@ internal class Library(private val context: Context, val root: File = File(conte
         private set
     private val alerts = mutableListOf<String>()
     fun alerts() = alerts.joinToString(" ").also { alerts.clear() }
+    internal fun warn(text: String) { alerts.add(text) }
     fun image(key: String) = File(root, "图库/$key")
     fun thumb(key: String) = File(root, "缩略图/$key.png")
     fun process(card: StudyCard) = File(root, "过程图/${card.ink ?: (card.key + ".png")}")
@@ -180,7 +181,7 @@ internal class Library(private val context: Context, val root: File = File(conte
         config.replaceWith { it.write(data.toString().toByteArray()) }
         settings = value
     }
-    private fun save(value: Snapshot) {
+    internal fun save(value: Snapshot) {
         check(lock?.isValid == true)
         val bytes = value.encode().toByteArray()
         state.replaceWith { it.write(bytes) }

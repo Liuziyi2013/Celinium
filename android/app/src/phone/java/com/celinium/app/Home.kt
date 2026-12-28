@@ -110,7 +110,7 @@ import kotlin.math.roundToInt
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top=40.dp,bottom=56.dp,start=8.dp,end=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp,Alignment.CenterHorizontally),verticalAlignment=Alignment.CenterVertically) {
-                Glyph("lock",c.muted,18); Label("题图、手写过程和复习记录只保存在本机",14,400,c.muted,align=TextAlign.Center)
+                Glyph("lock",c.muted,18); Label("资料默认保存在本机，可在设置中开启同步",14,400,c.muted,align=TextAlign.Center)
             }
         }
     }

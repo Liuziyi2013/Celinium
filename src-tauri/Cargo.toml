@@ -1,6 +1,6 @@
 [package]
 name = "celinium"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2021"
 description = "Offline image flashcards with pen input"
 
@@ -12,6 +12,9 @@ path = "src/main.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+celinium-sync = {path = "../sync-core"}
+tempfile = "3"
+windows-sys = {version="0.61", features=["Win32_Security_Cryptography", "Win32_Foundation"]}
 tauri = { version = "2", features = ["protocol-asset"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -20,6 +23,7 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png",
 
 [features]
 default = ["custom-protocol"]
+native-test-profile = []
 custom-protocol = ["tauri/custom-protocol"]
 
 [profile.dev]

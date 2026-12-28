@@ -1,6 +1,6 @@
 # Celinium 后续迭代
 
-当前版本是 `0.1.0`。已完成的界面、数据保护和安装包能力以 [README.md](README.md) 与 Git 记录为准。下面是按用户价值排序、尚未实现的工作。
+当前版本是 `0.3.0`。Windows、安卓手机、普通安卓手表和 Wear OS 的可选 WebDAV 和 SMB 同步已完成，实现与隐私边界见 [docs/SYNC.md](docs/SYNC.md)。已完成的界面、数据保护和安装包能力以 [README.md](README.md) 与 Git 记录为准。下面是按用户价值排序、尚未实现的工作。
 
 ## 第一优先：看得见的可靠性
 
