@@ -2,21 +2,25 @@
 
 Celinium 是适用于 Windows 和 Android 的错题复习器。导入带答案的照片或截图，先遮住答案，手写重做，再根据掌握程度安排下次复习。核心复习功能离线可用，无需账号或 Celinium 服务器。0.3.0 起还可选连接自己的文件服务器，在 Windows、安卓手机和手表间同步。
 
+[下载最新正式版](https://github.com/Liuziyi2013/Celinium/releases/latest) · [查看所有版本](https://github.com/Liuziyi2013/Celinium/releases)
+
+各平台独立更新。下方链接对应 Windows 和安卓手机版 0.3.0、普通安卓手表和 Wear OS 版 0.3.1。
+
 ## 安卓版
 
-在 Android 8.0 及以上设备上选择 [手机与平板](dist/Celinium_0.3.0_Android.apk)、[普通安卓手表](dist/Celinium_0.3.1_AndroidWatch.apk) 或 [Wear OS](dist/Celinium_0.3.1_WearOS.apk) 安装。安卓版使用 Kotlin 和 Jetpack Compose，与桌面版共用 ChordWeave 字体和插画。**卸载或清除应用数据前，请导出备份。** 详见[安卓使用、备份与构建说明](android/README.md)。
+在 Android 8.0 及以上设备上选择 [手机与平板](https://github.com/Liuziyi2013/Celinium/releases/download/v0.3.1/Celinium_0.3.0_Android.apk)、[普通安卓手表](https://github.com/Liuziyi2013/Celinium/releases/download/v0.3.1/Celinium_0.3.1_AndroidWatch.apk) 或 [Wear OS](https://github.com/Liuziyi2013/Celinium/releases/download/v0.3.1/Celinium_0.3.1_WearOS.apk) 安装。安卓版使用 Kotlin 和 Jetpack Compose，与桌面版共用 ChordWeave 字体和插画。**卸载或清除应用数据前，请导出备份。** 详见[安卓使用、备份与构建说明](android/README.md)。
 
 ## Windows 版安装、运行与更新
 
 以下章节介绍 Windows 版。桌面应用使用 Tauri v2、Rust 和原生 HTML、CSS、JavaScript，运行时无需 Node 或数据库。
 
-- **推荐安装**：双击 [dist/Celinium_0.3.0_x64-setup.exe](dist/Celinium_0.3.0_x64-setup.exe)，按向导完成安装。这是面向 64 位 Windows 10 或更高版本的简体中文离线安装包。
+- **推荐安装**：双击 [Windows x64 安装包](https://github.com/Liuziyi2013/Celinium/releases/download/v0.3.1/Celinium_0.3.0_x64-setup.exe)，按向导完成安装。这是面向 64 位 Windows 10 或更高版本的简体中文离线安装包。
 - **安装位置**：默认安装到 `%LOCALAPPDATA%\Programs\Celinium`，只对当前用户生效，不需要管理员权限。安装时会检查已有 Microsoft Edge WebView2 Runtime；缺少时给出提示，由用户另行安装。安装完成后会创建开始菜单快捷方式，完成页可以勾选「创建桌面快捷方式」。
 - **升级、修复和卸载**：再次运行同版或更新版本的安装包会更新程序文件，保留原有题库、手写过程和设置。安装和卸载会检查 Celinium 是否仍占用程序文件。卸载会移除 Celinium 创建的程序文件和快捷方式，保留用户题库，也会保留用户自行创建或替换过的无关快捷方式。
-- **便携运行**：也可以不安装，将 [Celinium-M3E-Windows-x64.zip](Celinium-M3E-Windows-x64.zip) 完整解压后运行 `Celinium.exe`。压缩包包含程序、`WebView2Loader.dll` 和字体许可 [ChordWeave-OFL.txt](licenses/ChordWeave-OFL.txt)，不含题图、学习记录或设置。直接运行 [dist/Celinium.exe](dist/Celinium.exe) 时需将 DLL 放在同一目录。
+- **便携运行**：也可以不安装，将 [Celinium-M3E-Windows-x64.zip](https://github.com/Liuziyi2013/Celinium/releases/download/v0.3.1/Celinium-M3E-Windows-x64.zip) 完整解压后运行 `Celinium.exe`。压缩包包含程序、`WebView2Loader.dll` 和字体许可 [ChordWeave-OFL.txt](licenses/ChordWeave-OFL.txt)，不含题图、学习记录或设置。直接运行本地构建的 `dist/Celinium.exe` 时需将 DLL 放在同一目录。
 - **数据位置**：默认数据目录为 `%USERPROFILE%\Documents\Celinium`，安装与卸载不会修改它，也可从「设置 → 本地存储 → 打开资料夹」定位。更新前先保存手写笔迹并退出旧窗口，再运行新版；应用会沿用原有题库。
 - 空题库从首页开始。点击「试试示例」会把一张几何题加入题库。已有到期题时，启动直接进入复习，点「首页」可以随时返回导入入口。
-- [dist/SHA256SUMS.txt](dist/SHA256SUMS.txt) 列出 Windows 安装包、便携压缩包、三个运行文件和打包时已有的同版安卓 APK 的 SHA-256。安装包与程序尚未做商业代码签名，Windows 可能显示「未知发布者」提示。
+- [SHA256SUMS.txt](https://github.com/Liuziyi2013/Celinium/releases/download/v0.3.1/SHA256SUMS.txt) 列出本次发布的 Windows 安装包、便携压缩包和三个安卓 APK 的 SHA-256。安装包与程序尚未做商业代码签名，Windows 可能显示「未知发布者」提示。
 
 ## 多平台同步
 

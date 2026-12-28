@@ -2,7 +2,7 @@
 
 ## 安装与更新
 
-按设备选择 [手机与平板](../dist/Celinium_0.3.0_Android.apk)、[普通安卓手表](../dist/Celinium_0.3.1_AndroidWatch.apk) 或 [Wear OS](../dist/Celinium_0.3.1_WearOS.apk)。需要 Android 8.0 及以上。手机在紧凑布局使用底部导航。两种手表均可独立使用，在「设置」中可选择圆形或方形布局、调整界面缩放（75%–150%）。安装包和同名的 `.apk.sha256` 校验文件由本地构建生成，不随 Git 仓库分发。
+按设备选择 [手机与平板](https://github.com/Liuziyi2013/Celinium/releases/download/v0.3.1/Celinium_0.3.0_Android.apk)、[普通安卓手表](https://github.com/Liuziyi2013/Celinium/releases/download/v0.3.1/Celinium_0.3.1_AndroidWatch.apk) 或 [Wear OS](https://github.com/Liuziyi2013/Celinium/releases/download/v0.3.1/Celinium_0.3.1_WearOS.apk)。需要 Android 8.0 及以上。手机在紧凑布局使用底部导航。两种手表均可独立使用，在「设置」中可选择圆形或方形布局、调整界面缩放（75%–150%）。发布的安装包及 `SHA256SUMS.txt` 校验文件可从 [GitHub Releases](https://github.com/Liuziyi2013/Celinium/releases) 下载。本地构建还会生成同名的 `.apk.sha256` 文件。
 
 更新时直接安装使用同一密钥签名的新版，保留本机题库。**卸载或清除应用数据会删除题库，请先导出备份。**
 
