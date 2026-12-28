@@ -49,6 +49,8 @@ android {
             create(target) {
                 dimension = "device"
                 applicationIdSuffix = ".$target"
+                versionCode = 4
+                versionName = "0.3.1"
                 manifestPlaceholders["appLabel"] = "Celinium Watch"
             }
         }
@@ -84,7 +86,13 @@ dependencies {
     implementation(bom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.material3:material3")
+    add("phoneImplementation", "androidx.compose.material3:material3")
+    // The two wrist builds use Wear Material 3 Expressive, including on non-Wear Android.
+    val wearCompose = "1.6.2"
+    for (target in listOf("watch", "wear")) {
+        add("${target}Implementation", "androidx.wear.compose:compose-foundation:$wearCompose")
+        add("${target}Implementation", "androidx.wear.compose:compose-material3:$wearCompose")
+    }
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4")

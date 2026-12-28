@@ -11,7 +11,6 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -111,7 +110,7 @@ internal fun blurred(source: Bitmap, frameWidth: Int): Bitmap {
             Box(Modifier.size(w.dp,h.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).then(click),contentAlignment=Alignment.Center) {
                 when {
                     error -> Label("无法打开图片",14,500,Color(0xffae2725))
-                    !ready -> CircularProgressIndicator(Modifier.size(28.dp),color=palette.primary,strokeWidth=3.dp)
+                    !ready -> FrameProgress()
                     else -> {
                         val bitmap = if (concealed && masks.isEmpty()) blur!! else base!!
                         Image(bitmap.asImageBitmap(),if (concealed) "题目，已遮住答案" else label,

@@ -2,9 +2,15 @@
 
 ## 安装与更新
 
-按设备选择 [手机与平板](../dist/Celinium_0.3.0_Android.apk)、[普通安卓手表](../dist/Celinium_0.3.0_AndroidWatch.apk) 或 [Wear OS](../dist/Celinium_0.3.0_WearOS.apk)。需要 Android 8.0 及以上。手机在紧凑布局使用底部导航。两种手表均可独立使用，在「设置」中可选择圆形或方形布局、调整界面缩放（75%–150%）。安装包和同名的 `.apk.sha256` 校验文件由本地构建生成，不随 Git 仓库分发。
+按设备选择 [手机与平板](../dist/Celinium_0.3.0_Android.apk)、[普通安卓手表](../dist/Celinium_0.3.1_AndroidWatch.apk) 或 [Wear OS](../dist/Celinium_0.3.1_WearOS.apk)。需要 Android 8.0 及以上。手机在紧凑布局使用底部导航。两种手表均可独立使用，在「设置」中可选择圆形或方形布局、调整界面缩放（75%–150%）。安装包和同名的 `.apk.sha256` 校验文件由本地构建生成，不随 Git 仓库分发。
 
 更新时直接安装使用同一密钥签名的新版，保留本机题库。**卸载或清除应用数据会删除题库，请先导出备份。**
+
+### 手表操作（0.3.1）
+
+普通安卓手表和 Wear OS 共用 Wear Compose Material 3 Expressive 界面。首页显示时间和今日到期题数。上下滑动或转动表冠浏览列表，向右滑动返回上一页。手写、绘制遮挡和查看大图时保留画布手势，用屏幕按钮退出。大图支持表冠缩放。
+
+在「设置」可切换深色模式和界面动效。系统开启减弱动效时，列表和评分按钮会停止变形。点「界面缩放」或「每轮题量」中的加减按钮调整数值，也可以恢复默认值。屏幕形状和缩放比例仅保存在当前手表上。
 
 ## 收录与复习
 
@@ -34,7 +40,7 @@
 
 同步引擎与 Windows 共用 Rust 源码。开发版构建前需要安装 NDK r29，并通过本机 Rust 工具链添加四个安卓目标（aarch64-linux-android、armv7-linux-androideabi、x86_64-linux-android、i686-linux-android）。Gradle 在构建时自动运行 `android/tools/build-sync.py`，将 `.tools/sync-prebuild` 中的四个 ABI 打进 APK。需要 Python 3，所有 ABI 均采用 16 KB 页对齐。完整验证见 [同步说明](../docs/SYNC.md)。
 
-工程使用 Kotlin、Jetpack Compose 和 Material 3。需要 JDK 17 或兼容的 Android Studio JBR、Android SDK Platform 36、Build Tools 35.0.0 和 Platform Tools。保留完整仓库，构建时会从上级目录复制字体、许可和图标。修改桌面插画或图标后，在仓库根目录运行 `node android/tools/art.cjs` 更新两份安卓资源。
+手机使用 Compose Material 3，两种手表使用 Wear Compose Foundation 和 Material 3（1.6.2）。需要 JDK 17 或兼容的 Android Studio JBR、Android SDK Platform 36、Build Tools 35.0.0 和 Platform Tools。保留完整仓库，构建时会从上级目录复制字体、许可和图标。修改桌面插画或图标后，在仓库根目录运行 `node android/tools/art.cjs` 更新两份安卓资源。
 
 在 Windows PowerShell 7 中从 D 盘的仓库根目录运行以下命令。预先设置 `JAVA_HOME`，示例假定 SDK 已安装在项目的 `.tools/android-sdk` 下。首次使用 Gradle Wrapper 需下载 Gradle 8.13 和依赖，已有缓存时可加 `--offline`。
 

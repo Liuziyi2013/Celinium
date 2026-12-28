@@ -3,19 +3,15 @@ package com.celinium.app
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.*
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.wear.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -27,7 +23,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import kotlinx.coroutines.delay
-import kotlin.math.abs
 
 internal enum class WristPanel { MAIN, SCALE, SHAPE, LIMIT, FILES, LICENSE, TRANSFER, SYNC }
 
@@ -52,10 +47,10 @@ internal enum class WristPanel { MAIN, SCALE, SHAPE, LIMIT, FILES, LICENSE, TRAN
     val art = m.artwork
     if (!m.ready || art == null) {
         Box(Modifier.fillMaxSize().background(Color.Black),contentAlignment=Alignment.Center) {
-            if (m.failure == null) CircularProgressIndicator(color=Color(0xffc6b5ff))
+            if (m.failure == null) CircularProgressIndicator(Modifier.size(38.dp))
             else Column(Modifier.fillMaxWidth(.7f).verticalScroll(rememberScrollState()),horizontalAlignment=Alignment.CenterHorizontally) {
                 Label(m.failure.orEmpty(),12,color=Color.White,align=TextAlign.Center)
-                Action("再试一次",onClick=m::open)
+                Button(onClick=m::open) { Text("再试一次") }
             }
         }
         return
@@ -68,8 +63,8 @@ internal enum class WristPanel { MAIN, SCALE, SHAPE, LIMIT, FILES, LICENSE, TRAN
                 val w = if (round) side else maxWidth
                 val h = if (round) side else maxHeight
                 CompositionLocalProvider(LocalWindow provides WindowSize(w.value.toInt(),h.value.toInt())) {
-                    Box(Modifier.size(w,h).then(if (round) Modifier.clip(CircleShape) else Modifier).background(wristBg)) {
-                        WristContent(m,dragging)
+                    Box(Modifier.size(w,h).then(if (round) Modifier.clip(CircleShape) else Modifier)) {
+                        AppScaffold(timeText={}) { WristContent(m,dragging) }
                     }
                 }
             }
@@ -90,19 +85,6 @@ internal enum class WristPanel { MAIN, SCALE, SHAPE, LIMIT, FILES, LICENSE, TRAN
     val canBack = m.canBack || panel != WristPanel.MAIN
     BackHandler(canBack,back)
     val currentBack by rememberUpdatedState(back)
-    val gesture = if (canBack && m.editor == null && m.zoom == null) Modifier.pointerInput(Unit) {
-        awaitEachGesture {
-            val start = awaitFirstDown(requireUnconsumed=false)
-            if (start.position.x > size.width*.18f) return@awaitEachGesture
-            do {
-                val event = awaitPointerEvent()
-                val change = event.changes.firstOrNull { it.id == start.id } ?: break
-                val delta = change.position-start.position
-                if (abs(delta.y)>size.height*.19f) break
-                if (delta.x > size.width*.30f) { change.consume(); currentBack(); break }
-            } while (change.pressed)
-        }
-    } else Modifier
     val n = m.notice
     LaunchedEffect(n) {
         if (n != null) {
@@ -115,7 +97,11 @@ internal enum class WristPanel { MAIN, SCALE, SHAPE, LIMIT, FILES, LICENSE, TRAN
     val zoom = m.zoom
     val edit = m.editor
     val current = m.current
-    Box(Modifier.fillMaxSize().then(gesture)) {
+    SwipeToDismissBox(onDismissed={ currentBack() },userSwipeEnabled=canBack && edit==null && zoom==null) { background ->
+        if (background) {
+            Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { Glyph("left",wristPrimary,30) }
+            return@SwipeToDismissBox
+        }
         key(panel,m.page,confirm,preview,zoom,edit,m.draftToRestore,current?.key) {
             when {
                 confirm != null -> WristList(confirm.title) {
@@ -155,15 +141,9 @@ internal enum class WristPanel { MAIN, SCALE, SHAPE, LIMIT, FILES, LICENSE, TRAN
 
 @Composable private fun WristHome(m: StudyModel, open: (WristPanel) -> Unit) {
     val empty = m.stats.total == 0
-    val context = LocalContext.current
-    val clock by produceState("",context) {
-        val format = android.text.format.DateFormat.getTimeFormat(context)
-        while (true) { value = format.format(java.util.Date()); delay(60000 - System.currentTimeMillis()%60000) }
-    }
-    WristList {
+    WristList(clock=true) {
         item {
             Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
-                Label(clock,12,590,palette.muted,height=1.05f)
                 Row(horizontalArrangement=Arrangement.spacedBy(5.dp),verticalAlignment=Alignment.CenterVertically) {
                     Badge("star",if (screen.width<166) 22 else 28,palette.accent,palette.onAccent)
                     Label("Celinium",if (screen.width<166) 18 else 22,720,wristPrimary,spacing=-.045f,lines=1)
@@ -190,19 +170,18 @@ internal enum class WristPanel { MAIN, SCALE, SHAPE, LIMIT, FILES, LICENSE, TRAN
     WristList("复习统计",back) {
         item { WristNote("共 "+stats.total+" 张 · 今日到期 "+stats.due) }
         item {
-            Column(Modifier.fillMaxWidth().background(palette.purple,RoundedCornerShape(20.dp)).padding(10.dp),
-                horizontalAlignment=Alignment.CenterHorizontally) {
-                Label(stats.studied.toString(),26,780,palette.onPurple)
-                Label("今日已复习",12,520,palette.onPurple)
+            Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=palette.purple),
+                contentPadding=PaddingValues(10.dp)) {
+                Label(stats.studied.toString(),26,780,palette.onPurple,Modifier.align(Alignment.CenterHorizontally))
+                Label("今日已复习",12,520,palette.onPurple,Modifier.align(Alignment.CenterHorizontally))
             }
         }
         item { WristTitle("未来 7 天") }
         stats.upcoming.forEach { (date,n) -> item {
             Row(Modifier.fillMaxWidth().padding(horizontal=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)) {
                 Label(date.monthValue.toString()+"/"+date.dayOfMonth,12,550)
-                Box(Modifier.weight(1f).height(7.dp).clip(pill).background(palette.high)) {
-                    Box(Modifier.fillMaxWidth(n.toFloat()/peak).fillMaxHeight().background(wristPrimary))
-                }
+                LinearProgressIndicator(progress={ n.toFloat()/peak },modifier=Modifier.weight(1f),
+                    strokeWidth=LinearProgressIndicatorDefaults.StrokeWidthSmall)
                 Label(n.toString(),12,620)
             }
         } }

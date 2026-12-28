@@ -1,6 +1,13 @@
 package com.celinium.app
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.wear.compose.material3.*
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
+import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.compose.ui.platform.LocalContext
 import java.io.File
 import java.time.LocalDateTime
@@ -21,11 +28,12 @@ import java.util.Locale
             m.syncConnection!=null -> "已连接"
             else -> "未连接"
         }) { open(WristPanel.SYNC) } }
-        item { WristButton(if (dark) "切换浅色" else "切换深色",if (dark) "sun" else "moon") {
-            m.configure { it.copy(theme=if (dark) Appearance.LIGHT else Appearance.DARK) }
+        item { WristSwitch("深色模式",dark) { checked ->
+            m.configure { it.copy(theme=if (checked) Appearance.DARK else Appearance.LIGHT) }
         } }
-        item { WristButton(if (reduced) "系统已减弱动效" else if (m.prefs.motion) "暂停动效" else "开启动效",
-            if (m.prefs.motion) "pause" else "play",enabled=!reduced) { m.configure { it.copy(motion=!it.motion) } } }
+        item { WristSwitch(if (reduced) "系统已减弱动效" else "界面动效",m.prefs.motion && !reduced,enabled=!reduced) { checked ->
+            m.configure { it.copy(motion=checked) }
+        } }
         item { WristButton("导入与备份","folder") { open(WristPanel.FILES) } }
         item { WristButton("字体许可","info") { open(WristPanel.LICENSE) } }
         item { WristNote("卸载前请导出题库。") }
@@ -40,21 +48,24 @@ import java.util.Locale
     val amount = m.prefs.limit
     when (panel) {
         WristPanel.SCALE -> WristList(back=back) {
-            item { WristStepper("界面缩放","$scale%","缩小界面","放大界面",scale>75,scale<150) { display.scale(display.percent+it*5) } }
+            item { WristStepper("界面缩放",scale,"%",75..150 step 5,"缩小界面","放大界面",display::scale) }
             item { WristPrimary("恢复 100%","refresh") { display.scale(100) } }
             item { WristNote("75% 到 150%，每次调整 5%。") }
         }
         WristPanel.SHAPE -> WristList("屏幕形状",back) {
             Dial.entries.forEach { option -> item {
-                val active = option==display.dial
-                WristButton(option.title,if (active) "check" else null,bg=if (active) wristPrimary else wristSurface,
-                    fg=if (active) palette.onPrimary else palette.ink,selected=active) { display.choose(option) }
+                val spec = rememberTransformationSpec()
+                RadioButton(selected=option==display.dial,onSelect={ display.choose(option) },
+                    modifier=Modifier.fillMaxWidth().transformedHeight(this,spec),
+                    transformation=SurfaceTransformation(spec),contentPadding=PaddingValues(horizontal=10.dp,vertical=6.dp)) {
+                    Label(option.title,14,610,LocalContentColor.current)
+                }
             } }
             item { WristNote(if (isRound) "正在使用圆形布局" else "正在使用方形布局") }
         }
         WristPanel.LIMIT -> WristList(back=back) {
-            item { WristStepper("每轮题量","$amount 张","减少一张","增加一张",amount>1,amount<200) { by ->
-                m.configure { it.copy(limit=(it.limit+by).coerceIn(1,200)) }
+            item { WristStepper("每轮题量",amount," 张",1..200,"减少一张","增加一张") { value ->
+                m.configure { it.copy(limit=value) }
             } }
             item { WristButton("恢复 20 张") { m.configure { it.copy(limit=20) } } }
             item { WristNote("下轮开始生效") }

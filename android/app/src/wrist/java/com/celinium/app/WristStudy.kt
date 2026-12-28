@@ -4,8 +4,12 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
+import androidx.wear.compose.foundation.lazy.items
+import androidx.wear.compose.material3.*
+import androidx.wear.compose.material3.lazy.rememberTransformationSpec
+import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,13 +34,15 @@ import kotlin.math.roundToInt
         item { WristButton("导入题图","plus",bg=palette.tonal,fg=palette.onTonal,onClick=input.files) }
         if (cards.isEmpty()) item { WristNote("从相册分享图片，或导入已有备份。") }
         items(cards,key={ it.key }) { card ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(wristSurface)
-                .clickable(role=Role.Button) { m.preview=Preview(card) }.padding(7.dp),
-                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                if (screen.width>=155) Thumbnail(m,card,Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)))
-                Column(Modifier.weight(1f)) {
-                    Label(card.label,13,630,lines=2,height=1.18f)
-                    Label(if (card.progress.due<=m.today) "待复习" else card.progress.due.toString(),11,480,wristPrimary,lines=1)
+            val spec = rememberTransformationSpec()
+            Card(onClick={ m.preview=Preview(card) },modifier=Modifier.fillMaxWidth().transformedHeight(this,spec),
+                transformation=SurfaceTransformation(spec),contentPadding=PaddingValues(9.dp)) {
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                    if (screen.width>=155) Thumbnail(m,card,Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)))
+                    Column(Modifier.weight(1f)) {
+                        Label(card.label,13,630,lines=2,height=1.18f)
+                        Label(if (card.progress.due<=m.today) "待复习" else card.progress.due.toString(),11,480,wristPrimary,lines=1)
+                    }
                 }
             }
         }
@@ -53,16 +59,38 @@ import kotlin.math.roundToInt
     }
 }
 
-private fun LazyListScope.undo(m: StudyModel) {
+private fun TransformingLazyColumnScope.undo(m: StudyModel) {
     val undo = m.notice?.undo ?: return
     item { WristButton("撤销评分","undo",bg=palette.tonal,fg=palette.onTonal,onClick=undo) }
+}
+
+@Composable private fun WristGrades(m: StudyModel,card: StudyCard,round: Round) {
+    val motion = LocalMotion.current
+    val compact = screen.width<155
+    ButtonGroup(modifier=Modifier.fillMaxWidth(),contentPadding=PaddingValues(0.dp),
+        spacing=3.dp,expansionWidth=if (compact) 4.dp else 8.dp) {
+        Grade.entries.forEach { grade ->
+            val bg = when (grade) { Grade.AGAIN -> palette.pink; Grade.GOOD -> palette.tonal; Grade.EASY -> wristPrimary }
+            val fg = when (grade) { Grade.AGAIN -> palette.onPink; Grade.GOOD -> palette.onTonal; Grade.EASY -> palette.onPrimary }
+            val detail = if (grade==Grade.AGAIN) (if (round.lastTry) "下轮再练" else "回队尾")
+                else card.progress.rate(grade,m.today).interval.toString()+" 天后"
+            val interaction = remember { MutableInteractionSource() }
+            val width = if (motion) Modifier.animateWidth(interaction) else Modifier
+            TextButton(onClick={ m.grade(grade) },enabled=!m.busy,interactionSource=interaction,
+                modifier=width.weight(1f).height(touchSize.dp).semantics { stateDescription=detail },
+                shapes=if (motion) TextButtonDefaults.animatedShapes() else TextButtonDefaults.shapes(),
+                colors=TextButtonDefaults.textButtonColors(containerColor=bg,contentColor=fg)) {
+                Label(grade.label,if (compact) 12 else 14,550+grade.ordinal*140,LocalContentColor.current,lines=1)
+            }
+        }
+    }
 }
 
 @Composable internal fun WristReview(m: StudyModel,card: StudyCard,round: Round,back: () -> Unit) {
     val process = m.revealed && m.view==MediaView.PROCESS
     val count = round.done.size+1
     key(m.revealed) {
-        WristList(back=back) {
+        WristList {
             item {
                 Row(Modifier.fillMaxWidth(.86f),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp,Alignment.CenterHorizontally)) {
                     Glyph(if (process) "pen" else if (m.revealed) "eye" else "hide",wristPrimary,15)
@@ -81,20 +109,7 @@ private fun LazyListScope.undo(m: StudyModel) {
                 undo(m)
                 item { WristNote(if (card.masks.isEmpty()) "整张题图已模糊" else "已遮住 "+card.masks.size+" 处答案") }
             } else {
-                item {
-                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(3.dp)) {
-                        Grade.entries.forEach { grade ->
-                            val bg = when (grade) { Grade.AGAIN -> palette.pink; Grade.GOOD -> palette.tonal; Grade.EASY -> wristPrimary }
-                            val fg = when (grade) { Grade.AGAIN -> palette.onPink; Grade.GOOD -> palette.onTonal; Grade.EASY -> palette.onPrimary }
-                            val detail = if (grade==Grade.AGAIN) (if (round.lastTry) "下轮再练" else "回队尾")
-                                else card.progress.rate(grade,m.today).interval.toString()+" 天后"
-                            Box(Modifier.weight(1f).heightIn(min=touchSize.dp).clip(RoundedCornerShape(if (grade==Grade.GOOD) 12.dp else 24.dp))
-                                .background(bg).semantics { stateDescription=detail }.clickable(enabled=!m.busy,role=Role.Button) { m.grade(grade) },contentAlignment=Alignment.Center) {
-                                Label(grade.label,if (screen.width<155) 12 else 14,550+grade.ordinal*140,fg,lines=1)
-                            }
-                        }
-                    }
-                }
+                item { WristGrades(m,card,round) }
                 undo(m)
                 if (card.ink != null) item { WristButton(if (process) "查看原题" else "我的过程","compare") {
                     m.view=if (process) MediaView.QUESTION else MediaView.PROCESS
@@ -116,7 +131,7 @@ private fun LazyListScope.undo(m: StudyModel) {
 }
 
 @Composable internal fun WristFinished(m: StudyModel,back: () -> Unit) {
-    WristList(back=back) {
+    WristList {
         item { FinishArt(Modifier.fillMaxWidth(.84f).height((faceWidth*.34f).dp).clip(RoundedCornerShape(23.dp))) }
         item { WristTitle(if (m.round?.finished==true) "这一轮，收工！" else "今日已完成") }
         item { WristNote("今天已复习 "+m.stats.studied+" 张") }
